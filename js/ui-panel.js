@@ -272,7 +272,7 @@ export class PanelUI {
          <section><h3>新书装帧</h3><div class="kinds" id="st-bind" role="radiogroup" aria-label="新书装帧">${this.kinds(defaultBinding(), '#6b2238')}</div></section>
          <section><div class="line"><span>存储空间</span><span class="quiet" id="st-storage"></span></div><div class="meter"><i id="st-bar"></i></div><div class="line" style="margin-top:6px"><span>备份</span><span style="display:flex"><button type="button" class="ib" id="st-save" aria-label="备份整个书库" title="备份整个书库"${app.metas.length ? '' : ' disabled'}>${ICON.keep}</button><button type="button" class="ib" id="st-back" aria-label="恢复备份" title="恢复备份">${ICON.bring}</button></span></div><p class="quiet" id="st-keep" hidden>请定期备份书库。</p></section>
        </div>
-       <div data-pane="help">${HOW}<section><strong>关于 Folio</strong><p>阅读器原作与代码来源 · proclus381/folio</p><p>场景与赏书交互参考 · Stripe Press 网站，由 Devin Jacoviello、Nick Jones 和团队共同打造。</p><p>本地版 · 非官方 macOS 适配，新增 EPUB、中文界面与场景功能。预置风景图来自 Stripe Press 官网，作品权利归各自权利人。</p></section></div>`;
+       <div data-pane="help">${HOW}<section><strong>听书</strong><p>打开书后点右上角的耳机，从当前页朗读。可切换声音和语速，读完自动翻页。点 ✕ 停止，同一跨页再次打开会从上次那句继续。扫描件需先识别文字。</p></section><section><strong>关于 Folio</strong><p>阅读器原作与代码来源 · proclus381/folio</p><p>场景与赏书交互参考 · Stripe Press 网站，由 Devin Jacoviello、Nick Jones 和团队共同打造。</p><p>本地版 · 非官方 macOS 适配，新增 EPUB、中文界面与场景功能。预置风景图来自 Stripe Press 官网，作品权利归各自权利人。</p></section></div>`;
     this.tabs(body, tab);
     this.mountPaperEditor(body.querySelector('#pe-lib'), app.libraryPaper, (st, final) => app.setLibraryPaper(st, { final }));
     const wear = body.querySelector('#st-wear');
