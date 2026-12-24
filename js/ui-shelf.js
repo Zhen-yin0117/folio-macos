@@ -6,10 +6,9 @@ import { $, choose, esc, typing } from './ui-common.js';
 export class ShelfUI {
   initShelf() {
     const app = this.app;
-    const files = () => (this.toggleAddMenu(false), app.pickFiles());
-    const folder = () => (this.toggleAddMenu(false), app.pickFolder());
-    $('add-btn').addEventListener('click', () => this.toggleAddMenu());
-    $('add-files').addEventListener('click', files);
+    const files = () => (this.closePopovers(), app.pickFiles());
+    const folder = () => (this.closePopovers(), app.pickFolder());
+    $('add-btn').addEventListener('click', files);
     $('add-folder-btn').addEventListener('click', folder);
     $('empty-add').addEventListener('click', files);
     $('empty-folder').addEventListener('click', folder);
@@ -32,10 +31,6 @@ export class ShelfUI {
       app.setArrangement(b.dataset.order === app.sort ? { reverse: !app.reverse } : { order: b.dataset.order, reverse: false });
       this.syncArrangePop();
     });
-  }
-
-  toggleAddMenu(force) {
-    if (this.pop('add-menu', force)) this.placePop();
   }
 
   setSortLabel(label) {

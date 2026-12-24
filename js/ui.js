@@ -13,7 +13,7 @@ import { PanelUI } from './ui-panel.js';
 import { BookUI } from './ui-book.js';
 
 // what opens from a button, and that button
-const POPS = { 'add-menu': 'add-btn', 'arrange-pop': 'sort-btn', 'light-pop': 'light-btn', goto: 'rb-pages', 'ink-pop': null };
+const POPS = { 'arrange-pop': 'sort-btn', 'light-pop': 'light-btn', goto: 'rb-pages', 'ink-pop': null };
 
 export class UI {
   constructor(app) {

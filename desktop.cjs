@@ -19,7 +19,8 @@ ipcMain.handle('print-book',async(e,html)=>{
 })
 async function start(){
  win=new BrowserWindow({width:1280,height:860,minWidth:680,minHeight:500,backgroundColor:'#e6e3db',title:'Folio',webPreferences:{sandbox:true,preload:path.join(__dirname,'preload.cjs')}})
- await win.loadURL(origin+'index.html')
+ // Refresh the packaged interface on upgrade without touching books or preferences.
+ await win.loadURL(origin+'index.html',{extraHeaders:'Cache-Control: no-cache\n'})
 }
 app.whenReady().then(async()=>{
  app.setAboutPanelOptions({credits:'Folio 阅读器原作 · proclus381/folio\n场景交互参考 · Stripe Press — Devin Jacoviello、Nick Jones 与团队\n非官方 macOS 本地适配 · EPUB 与简体中文'})
@@ -31,7 +32,7 @@ app.whenReady().then(async()=>{
  return net.fetch(pathToFileURL(file).href)
  })
  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Folio',submenu:[{role:'about',label:'关于 Folio'},{role:'hide',label:'隐藏 Folio'},{role:'quit',label:'退出 Folio'}]},{label:'书库',submenu:[
- {label:'添加 PDF 或 EPUB…',accelerator:'Cmd+O',click:()=>win.webContents.executeJavaScript("document.getElementById('file-input').click()",true)},
+ {label:'添加 PDF 或 EPUB…',accelerator:'Cmd+O',click:()=>win.webContents.executeJavaScript("window.folio.pickFiles()",true)},
  {label:'添加文件夹…',accelerator:'Cmd+Shift+O',click:()=>win.webContents.executeJavaScript("document.getElementById('folder-input').click()",true)},
  {role:'close',label:'关闭窗口'}]},{label:'编辑',submenu:[{role:'undo',label:'撤销'},{role:'redo',label:'重做'},{role:'cut',label:'剪切'},{role:'copy',label:'复制'},{role:'paste',label:'粘贴'},{role:'selectAll',label:'全选'}]},{label:'显示',submenu:[{role:'togglefullscreen',label:'切换全屏'}]},{label:'窗口',submenu:[{role:'minimize',label:'最小化'},{role:'zoom',label:'缩放'}]}]))
  await start()

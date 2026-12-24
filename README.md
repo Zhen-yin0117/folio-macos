@@ -8,14 +8,14 @@
 
 本仓库保留了原项目截至 [0225c88](https://github.com/proclus381/folio/commit/0225c886afb2362fe3107d01c3c8d606fd5c18b2) 的提交历史。感谢原作者及所有贡献者。
 
-[观看 64 秒演示 · 1080p](demo/Folio-Reading.mp4)
+[下载 Mac 版和 4K 演示](https://github.com/Zhen-yin0117/folio-macos/releases/latest) · [观看 64 秒演示 · 1080p](demo/Folio-Reading.mp4)
 
-演示片使用独立书库，部分书脊与封面为示例。安装包不含演示书籍。
+演示片在独立书库中使用宗白华的《美学散步》展示阅读功能，部分书脊与封面为示例。安装包不含演示书籍。
 
 ## 本地版
 
 - 用 Electron 封装，启动和阅读时无需浏览器、服务器或网络连接。
-- 按 ⌘O 导入 PDF 或无 DRM 的 EPUB，按 ⇧⌘O 添加文件夹。也可以直接把书拖到窗口中。
+- 在书架点「＋」或按 ⌘O 导入 PDF 或无 DRM 的 EPUB，在「整理书架」中选择「将文件夹导入为书架」或按 ⇧⌘O 添加文件夹。也可以直接把书拖到窗口中。
 - EPUB 在本机转换为固定排版的 PDF 书页，沿用原版的翻页、书签、高亮与手写工具。复杂格式可能有差异，阅读时不能动态调整字号。请保留原始 EPUB 文件。
 - 书库、进度和批注保存在本机的 `~/Library/Application Support/Folio Local/`。设置中的问号页提供中文手势和快捷键说明。
 

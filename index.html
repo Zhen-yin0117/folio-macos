@@ -33,7 +33,7 @@
     <button type="button" class="ib r" id="rb-bookmark" data-i="flag" data-n="书签" aria-pressed="false"></button>
     <button type="button" class="ib" id="details-btn" data-i="info" data-n="图书详情"></button>
     <button type="button" class="ib" id="light-btn" data-n="灯光与场景" aria-haspopup="true" aria-expanded="false"><span data-i="lamp"></span><span id="light-time"></span></button>
-    <button type="button" class="ib s" id="add-btn" data-i="plus" data-n="导入 PDF 或 EPUB" aria-haspopup="true" aria-expanded="false"></button>
+    <button type="button" class="ib s" id="add-btn" data-i="plus" data-n="导入 PDF 或 EPUB（⌘O）"></button>
     <button type="button" class="ib" id="settings-btn" data-i="settings" data-n="设置"></button>
   </div>
 </header>
@@ -72,16 +72,12 @@
 </nav>
 <button type="button" id="tray-mini" aria-label="工具"></button>
 
-<div class="pop menu" id="add-menu" role="menu" hidden>
-  <button type="button" role="menuitem" id="add-files"><span data-i="file"></span>PDF / EPUB</button>
-  <button type="button" role="menuitem" id="add-folder-btn"><span data-i="folder"></span>将文件夹导入为书架</button>
-</div>
-
 <div class="pop" id="arrange-pop" aria-label="整理书架" hidden>
   <div class="cols">
     <div class="menu" id="ap-group" role="radiogroup" aria-label="分组"><h3>分组</h3></div>
     <div class="menu" id="ap-order" role="radiogroup" aria-label="排序"><h3>排序</h3></div>
   </div>
+  <div class="menu"><button type="button" id="add-folder-btn"><span data-i="folder"></span>将文件夹导入为书架</button></div>
   <div id="ap-shelves" hidden></div>
 </div>
 
@@ -126,7 +122,7 @@
 <button type="button" id="flag-tip" hidden></button>
 <div id="toast" role="status" aria-live="polite"><span></span><i></i></div>
 <div id="drop" hidden><span data-i="plus"></span></div>
-<input type="file" id="file-input" accept="application/pdf,.pdf,.epub,application/epub+zip" multiple hidden>
+<input type="file" id="file-input" accept=".pdf,.epub" multiple hidden>
 <input type="file" id="folder-input" webkitdirectory multiple hidden>
 <input type="file" id="backup-input" accept=".zip,application/zip" hidden>
 

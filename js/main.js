@@ -993,7 +993,12 @@ class App {
   pickFiles() {
     const input = document.getElementById('file-input');
     input.value = '';
-    input.click();
+    try {
+      if (input.showPicker) input.showPicker();
+      else input.click();
+    } catch {
+      input.click();
+    }
   }
 
   pickFolder() {
@@ -1157,7 +1162,7 @@ class App {
     files = files.filter((f) => !back.includes(f));
     if (!files.length) return this.imports;
     // in the bookcase, new books go onto the shelf you are looking at (now, not when their turn comes)
-    const shelfId = this.shelf.mode === 'case' ? this.shelf.row.shelfId : null;
+    const shelfId = this.shelf.mode === 'case' ? this.shelf.row?.shelfId ?? null : null;
     return this.queueImport(files.length, () => this.takeFiles(files, shelfId));
   }
 
