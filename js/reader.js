@@ -298,7 +298,6 @@ export class Reader {
 
   close() {
     if (!this.active || this.phase === 'closing') return;
-    this.app.narrator.stop();
     this.showShelf(true);
     // whatever is in the air lands where it was going (a leaf in your hand, on the nearer side)
     this.lifted = null;

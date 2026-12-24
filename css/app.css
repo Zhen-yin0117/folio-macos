@@ -1690,24 +1690,6 @@ body[data-mode='reading'] #empty {
 .view-actions{margin-top:8px}
 .view-float {position:fixed;z-index:16;left:50%;transform:translateX(-50%);bottom:12px;background:var(--bg);color:var(--fg);padding:8px 12px;border-radius:20px;box-shadow:0 8px 32px #0003;font-size:14px;white-space:nowrap}
 .view-float span {opacity:.7;padding:0 8px}
-.inspecting #listening {bottom:72px}
-#listening {bottom:14px;left:14px;transform:none}
-#listen {height:36px;width:265px}
 #torch {position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 12vmin,#090b198c 36vmin,#080c18e6 65vmin)}
 
-#read-player {
-  position:fixed;left:50%;transform:translateX(-50%);bottom:88px;
-  width:min(450px,94vw);z-index:17;overflow:hidden;
-  color:var(--fg);background:var(--panel);box-shadow:var(--lift);
-  padding:13px 16px;border-radius:20px;font:14px var(--ui);
-}
-body[data-chrome=hidden] #read-player {bottom:22px}
-#read-player div {display:flex;align-items:center;gap:9px}
-#read-player div+div {margin-top:11px;justify-content:space-between}
-#read-position {white-space:nowrap}
-#read-line {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
-#read-player button,#read-voice {cursor:pointer;padding:6px 10px;border-radius:14px;background:var(--fill);font:inherit;color:inherit;border:none}
-#read-voice {max-width:112px}
-#read-player button:hover {background:var(--fill2)}
-#read-player #read-pause {background:var(--fg);color:var(--bg);padding-inline:18px}
-#read-meter {position:absolute;bottom:0;left:0;height:3px;background:#bb7942;transition:width .22s}
+.view-actions > * {flex:1;text-align:center}

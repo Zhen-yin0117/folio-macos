@@ -197,7 +197,6 @@ export class Views {
       if(e.target.checked)this.rustle();
       else this.sound.pause();
     };
-    this.audioControls();
   }
   torch(){
     this.lit=!this.lit;
@@ -222,21 +221,6 @@ export class Views {
     this.sound.currentTime=0;
     this.sound.volume=.5;
     this.sound.play().catch(()=>{});
-  }
-  audioControls(){
-    const audio=$('listen');
-    $('audio-file').onchange=e=>{
-      const f=e.target.files[0];e.target.value='';if(!f)return;
-      if(this.audioURL)URL.revokeObjectURL(this.audioURL);
-      audio.src=this.audioURL=URL.createObjectURL(f);
-      audio.title=f.name;$('listening').hidden=false;
-      this.app.ui.closePopovers();
-      audio.play().catch(()=>this.app.ui.toast('请检查音频格式并点击播放'));
-    };
-    $('end-listen').onclick=()=>{
-      audio.pause();audio.removeAttribute('src');audio.load();
-      URL.revokeObjectURL(this.audioURL);$('listening').hidden=true;
-    };
   }
   update(dt){
     const u=this.u,app=this.app;

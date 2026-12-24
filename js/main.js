@@ -3,7 +3,6 @@
 import * as THREE from 'three';
 import { Shelf, SHELF_Z } from './shelf.js';
 import { Reader } from './reader.js';
-import { Narrator } from './narrator.js';
 import { Views } from './views.js';
 import { Lighting } from './lighting.js';
 import { Palette, WALLS } from './palette.js';
@@ -132,7 +131,6 @@ class App {
     this.lighting = new Lighting(this);
     this.magnifier = new Loupe();
     this.views = new Views(this);
-    this.narrator = new Narrator(this);
     this.shelf.onSelect = (e) => this.onSelect(e);
     this.setTheme(null, true);
     this.ui.setSortLabel(this.arrangeLabel());
@@ -1606,7 +1604,6 @@ class App {
     if (this.views.update(dt)) busy = true;
     if (this.shelf.update(dt)) busy = true;
     if (this.reader.update(dt, this.clock)) busy = true;
-    this.narrator.sync();
     if (this.magnifier.enabled && this.magnifier.update(dt)) busy = true;
     const lightFps = this.lighting.update(dt);
     if (this.palette.update(dt, this.lighting.evening)) busy = true;

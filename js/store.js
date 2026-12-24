@@ -108,7 +108,6 @@ export function getCover(id) {
 }
 
 export async function deleteBook(id) {
-  localStorage.removeItem('listen.book.' + id);
   drop(id);
   dropText(id);
   const keys = await tx(['marks'], 'readonly', (t) =>
