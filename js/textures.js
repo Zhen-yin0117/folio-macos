@@ -12,22 +12,22 @@ export const FONTS = {
 
 // Binding cloths, sampled from the kinds of colours seen on the reference shelf.
 export const CLOTH_NAMES = {
-  '#7c1d25': 'Morocco red',
-  '#b23a2e': 'Vermilion',
-  '#571f30': 'Burgundy',
-  '#4a3560': 'Aubergine',
-  '#1d2f52': 'Navy',
-  '#2d5a8a': 'Cobalt',
-  '#567a8c': 'Slate blue',
-  '#1f4a3d': 'Bottle green',
-  '#5f6b3a': 'Moss',
-  '#93a08c': 'Sage',
-  '#c79b3b': 'Ochre',
-  '#b68a5c': 'Tan',
-  '#6a4530': 'Chestnut',
-  '#d8cfbc': 'Linen',
-  '#8b8780': 'Grey',
-  '#29292c': 'Black',
+  '#7c1d25': '摩洛哥红',
+  '#b23a2e': '朱红',
+  '#571f30': '酒红',
+  '#4a3560': '茄紫',
+  '#1d2f52': '藏蓝',
+  '#2d5a8a': '钴蓝',
+  '#567a8c': '灰蓝',
+  '#1f4a3d': '墨绿',
+  '#5f6b3a': '苔绿',
+  '#93a08c': '鼠尾草绿',
+  '#c79b3b': '赭色',
+  '#b68a5c': '棕黄',
+  '#6a4530': '栗色',
+  '#d8cfbc': '亚麻色',
+  '#8b8780': '灰色',
+  '#29292c': '黑色',
 };
 export const CLOTHS = Object.keys(CLOTH_NAMES);
 

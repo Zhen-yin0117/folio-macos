@@ -168,8 +168,8 @@ export class UI {
     $('bar-name').textContent = name || '';
     $('bar-name').hidden = !name;
     this.syncFinder();
-    nameIt($('now-btn'), this.reading ? 'Contents and notes' : 'All books');
-    nameIt($('find-btn'), this.reading ? 'Search in this book' : 'Search your books');
+    nameIt($('now-btn'), this.reading ? '目录与笔记' : '全部图书');
+    nameIt($('find-btn'), this.reading ? '搜索书中内容' : '搜索书库');
   }
 
   setCount(n) {
@@ -263,7 +263,7 @@ export class UI {
     b.hidden = page == null;
     if (page == null) return;
     b.innerHTML = `${ICON.open}<span>${page}</span>`;
-    nameIt(b, `Back to page ${page}, where you were reading`);
+    nameIt(b, `返回上次阅读的第 ${page} 页`);
   }
 
   setMagnifier(on) {
@@ -299,7 +299,7 @@ export class UI {
   showFlagTip(flag, go) {
     const t = $('flag-tip');
     t.innerHTML = `${flag.name ? `${esc(flag.name)}<span class="n">${esc(flag.label)}</span>` : esc(flag.label)}${ICON.right}`;
-    nameIt(t, `Go to page ${flag.label}`);
+    nameIt(t, `前往第 ${flag.label} 页`);
     this.flagTipGo = go;
     t.hidden = false;
     t.classList.remove('on');
@@ -345,7 +345,7 @@ export class UI {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'btn';
-    b.textContent = 'Save';
+    b.textContent = '保存';
     t.append(b);
     t.classList.add('offer');
     return new Promise((done) => {
@@ -361,7 +361,7 @@ export class UI {
   }
 
   nudge(which) {
-    this.toast(which === 'end' ? 'The end' : 'Front cover', 1400);
+    this.toast(which === 'end' ? '全书完' : '封面', 1400);
   }
 }
 

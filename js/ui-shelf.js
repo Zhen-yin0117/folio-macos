@@ -39,7 +39,7 @@ export class ShelfUI {
   }
 
   setSortLabel(label) {
-    nameIt($('sort-btn'), `Arrange the shelf: ${label.toLowerCase()}`);
+    nameIt($('sort-btn'), `整理书架 · ${label.toLowerCase()}`);
   }
 
   toggleArrangePop(force) {
@@ -55,7 +55,7 @@ export class ShelfUI {
     for (const b of $('ap-order').querySelectorAll('[data-order]')) {
       const on = b.dataset.order === app.sort;
       b.querySelector('svg').outerHTML = on && app.sort !== 'manual' ? ICON[app.reverse ? 'up' : 'down'] : ICON.check;
-      nameIt(b, on && app.sort !== 'manual' ? `${b.textContent}${app.reverse ? ', reversed' : ''}: tap to turn round` : b.textContent);
+      nameIt(b, on && app.sort !== 'manual' ? `${b.textContent}${app.reverse ? '，逆序' : ''}，点击反向排列` : b.textContent);
     }
     const box = $('ap-shelves');
     box.hidden = app.group !== 'shelves';
@@ -65,7 +65,7 @@ export class ShelfUI {
           (s, i) => `<li class="line" style="gap:0"><button type="button" data-shelf="${esc(s.id)}"><span>${esc(s.name)}</span><span class="n">${app.metas.filter((m) => m.shelf === s.id).length}</span></button>
             <button type="button" class="ib" style="width:42px" data-up="${esc(s.id)}" aria-label="${esc(s.name)}: up"${i ? '' : ' disabled'}>${ICON.up}</button><button type="button" class="ib" style="width:42px" data-down="${esc(s.id)}" aria-label="${esc(s.name)}: down"${i < app.shelves.length - 1 ? '' : ' disabled'}>${ICON.down}</button></li>`,
         )
-        .join('')}</ul><div class="card with"><input id="ap-new-shelf" placeholder="New shelf" aria-label="Name of a new shelf" autocomplete="off" enterkeyhint="done"><button type="button" class="ib" data-add aria-label="Make the shelf">${ICON.plus}</button></div>`;
+        .join('')}</ul><div class="card with"><input id="ap-new-shelf" placeholder="新建书架" aria-label="新书架名称" autocomplete="off" enterkeyhint="done"><button type="button" class="ib" data-add aria-label="创建书架">${ICON.plus}</button></div>`;
       const add = () => {
         const f = $('ap-new-shelf');
         const name = f.value.trim();

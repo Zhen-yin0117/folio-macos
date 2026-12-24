@@ -69,7 +69,7 @@ export async function restoreBackup({ parts, lib }, metas, step = () => {}) {
     if (!id) return null;
     if (!shelfOf.has(id)) {
       let s = shelves.find((x) => x.id === id) || shelves.find((x) => name && x.name === name);
-      if (!s) shelves.push((s = { id, name: name || 'Shelf' }));
+      if (!s) shelves.push((s = { id, name: name || '书架' }));
       shelfOf.set(id, s);
     }
     return shelfOf.get(id);

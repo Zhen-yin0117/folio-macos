@@ -1668,3 +1668,9 @@ body[data-mode='reading'] #empty {
     animation-duration: 0.01s !important;
   }
 }
+:lang(zh-CN) .papers .pic{display:grid;align-content:center;background:linear-gradient(110deg,#fff3,transparent 55%,#0001),var(--sheet);font:clamp(12px,1.3vw,15px)/1.45 "Songti SC",serif;color:#302820;text-align:center;white-space:nowrap;overflow:hidden;letter-spacing:-.04em}
+[data-ptype="laid"] .pic{box-shadow:inset 2px 1px 6px #7f602933}
+[data-ptype="bible"] .pic{text-shadow:2px -5px 1px #49423740}
+[data-ptype="coated"] .pic{box-shadow:inset -9px 8px 13px #fffa}
+[data-ptype="news"] .pic{filter:contrast(.83)}
+.how span{line-height:1.55}

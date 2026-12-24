@@ -17,22 +17,22 @@ import { readTo } from './leaves.js';
 import { hexToRgb } from './textures.js';
 
 export const GROUPS = [
-  { key: 'none', label: 'None', title: 'FULL LIBRARY' },
-  { key: 'author', label: 'Author', title: 'BY AUTHOR' },
-  { key: 'letter', label: 'Letter', title: 'A–Z' },
-  { key: 'status', label: 'Status', title: 'BY STATUS' },
-  { key: 'shelves', label: 'My shelves', title: 'MY SHELVES' },
+  { key: 'none', label: '无', title: '全部图书' },
+  { key: 'author', label: '作者', title: '按作者' },
+  { key: 'letter', label: '首字母', title: 'A–Z' },
+  { key: 'status', label: '阅读状态', title: '按状态' },
+  { key: 'shelves', label: '我的书架', title: '我的书架' },
 ];
 export const ORDERS = [
-  { key: 'added', label: 'Added', short: 'ADDED' },
-  { key: 'recent', label: 'Recently read', short: 'RECENT' },
-  { key: 'title', label: 'Title', short: 'TITLE' },
-  { key: 'author', label: 'Author', short: 'AUTHOR' },
-  { key: 'colour', label: 'Colour', short: 'COLOUR' },
-  { key: 'size', label: 'Size', short: 'SIZE' },
-  { key: 'progress', label: 'Progress', short: 'PROGRESS' },
-  { key: 'marked', label: 'Most marked', short: 'MARKED' },
-  { key: 'manual', label: 'My order', short: 'MY ORDER' },
+  { key: 'added', label: '添加时间', short: '添加时间' },
+  { key: 'recent', label: '最近阅读', short: '最近阅读' },
+  { key: 'title', label: '书名', short: '书名' },
+  { key: 'author', label: '作者', short: '作者' },
+  { key: 'colour', label: '颜色', short: '颜色' },
+  { key: 'size', label: '大小', short: '大小' },
+  { key: 'progress', label: '进度', short: '进度' },
+  { key: 'marked', label: '标记最多', short: '标记数量' },
+  { key: 'manual', label: '自定义顺序', short: '自定义顺序' },
 ];
 
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
@@ -79,7 +79,7 @@ export function status(m) {
   return 'reading';
 }
 const STATUS_ORDER = { reading: 0, unread: 1, finished: 2 };
-const STATUS_LABEL = { reading: 'Reading now', unread: 'Not started', finished: 'Finished' };
+const STATUS_LABEL = { reading: '正在读', unread: '未读', finished: '已读完' };
 
 /** Spine colour as a sort key: around the colour wheel, greys and near-blacks/whites last by lightness. */
 function hueKey(hex) {
@@ -156,7 +156,7 @@ export function reconcileShelves(shelves, metas) {
   let changed = false;
   for (const m of metas)
     if (m.shelf && !known.has(m.shelf)) {
-      shelves.push({ id: m.shelf, name: m.shelfName || 'Shelf' });
+      shelves.push({ id: m.shelf, name: m.shelfName || '书架' });
       known.add(m.shelf);
       changed = true;
     }
@@ -176,7 +176,7 @@ export function layout(metas, { group = 'none', order = 'added', reverse = false
   if (group === 'shelves') {
     const rows = shelves.map((s) => shelfRow(s, metas.filter((m) => m.shelf === s.id), sort));
     const loose = metas.filter((m) => !m.shelf || !shelves.some((s) => s.id === m.shelf));
-    if (loose.length || !rows.length) rows.push({ key: 'shelf:none', shelfId: null, label: shelves.length ? 'Not on a shelf' : 'All books', metas: sort(loose) });
+    if (loose.length || !rows.length) rows.push({ key: 'shelf:none', shelfId: null, label: shelves.length ? '未上架' : '全部图书', metas: sort(loose) });
     return { mode: 'case', rows };
   }
   if (group === 'none') return { mode: 'row', rows: [{ key: 'all', label: '', metas: sort(metas), sections: null }] };
@@ -210,7 +210,7 @@ export function layout(metas, { group = 'none', order = 'added', reverse = false
     }
     for (const { n, metas: ms } of byAuthor.values()) {
       if (!n) {
-        for (const m of ms) add('?', 'No author', '￿', m);
+        for (const m of ms) add('?', '作者不详', '￿', m);
         continue;
       }
       const L = n.surname.charAt(0).toUpperCase().normalize('NFD').charAt(0);
@@ -260,7 +260,7 @@ export function sectionsOf(metas, shelfId) {
   return [...set].sort((a, b) => collator.compare(a, b));
 }
 
-/** Give every book an order number following `metas` (when "My order" is first chosen). */
+/** Give every book an order number following `metas` (when "自定义顺序" is first chosen). */
 export function seedManualOrder(metas) {
   const changed = [];
   metas.forEach((m, i) => {

@@ -16,20 +16,20 @@ import * as store from './store.js';
 
 // ------------------------------------------------------------------ inks & settings
 export const PEN_COLORS = [
-  { id: 'ink', rgb: [30, 28, 52], name: 'Blue-black' },
-  { id: 'black', rgb: [24, 23, 22], name: 'Black' },
-  { id: 'red', rgb: [172, 36, 34], name: 'Red' },
-  { id: 'blue', rgb: [28, 68, 168], name: 'Blue' },
-  { id: 'green', rgb: [26, 104, 70], name: 'Green' },
+  { id: 'ink', rgb: [30, 28, 52], name: '蓝黑' },
+  { id: 'black', rgb: [24, 23, 22], name: '黑色' },
+  { id: 'red', rgb: [172, 36, 34], name: '红色' },
+  { id: 'blue', rgb: [28, 68, 168], name: '蓝色' },
+  { id: 'green', rgb: [26, 104, 70], name: '绿色' },
 ];
 // alpha is per colour: under multiply a pale yellow needs more ink than a pink to read the same
 export const MARKER_COLORS = [
-  { id: 'yellow', rgb: [255, 240, 130], a: 0.8, ui: '#f4e400', name: 'Yellow' },
-  { id: 'pink', rgb: [255, 150, 200], a: 0.48, ui: '#ff5fa8', name: 'Pink' },
-  { id: 'green', rgb: [176, 238, 142], a: 0.62, ui: '#5fd35a', name: 'Green' },
-  { id: 'blue', rgb: [150, 208, 255], a: 0.55, ui: '#3fa9f5', name: 'Blue' },
-  { id: 'orange', rgb: [255, 186, 104], a: 0.6, ui: '#ff9a2e', name: 'Orange' },
-  { id: 'violet', rgb: [208, 176, 255], a: 0.55, ui: '#a77bff', name: 'Violet' },
+  { id: 'yellow', rgb: [255, 240, 130], a: 0.8, ui: '#f4e400', name: '黄色' },
+  { id: 'pink', rgb: [255, 150, 200], a: 0.48, ui: '#ff5fa8', name: '粉色' },
+  { id: 'green', rgb: [176, 238, 142], a: 0.62, ui: '#5fd35a', name: '绿色' },
+  { id: 'blue', rgb: [150, 208, 255], a: 0.55, ui: '#3fa9f5', name: '蓝色' },
+  { id: 'orange', rgb: [255, 186, 104], a: 0.6, ui: '#ff9a2e', name: '橙色' },
+  { id: 'violet', rgb: [208, 176, 255], a: 0.55, ui: '#a77bff', name: '紫色' },
 ];
 
 // legacy look of strokes saved without their own colour
@@ -53,9 +53,9 @@ export const PENCIL_GRADES = [
 ];
 // graphite takes its grey from the lead; the editor's red and blue pencils are waxier and a touch lighter
 export const PENCIL_COLORS = [
-  { id: 'graphite', rgb: null, ui: '#5a5b60', name: 'Graphite' },
-  { id: 'red', rgb: [184, 50, 44], a: 0.9, name: 'Red' },
-  { id: 'blue', rgb: [44, 84, 170], a: 0.9, name: 'Blue' },
+  { id: 'graphite', rgb: null, ui: '#5a5b60', name: '石墨' },
+  { id: 'red', rgb: [184, 50, 44], a: 0.9, name: '红色' },
+  { id: 'blue', rgb: [44, 84, 170], a: 0.9, name: '蓝色' },
 ];
 
 export const TOOL_KIND = { pen: 'pen', pencil: 'pencil', pink: 'marker', yellow: 'marker' };

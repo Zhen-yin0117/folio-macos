@@ -194,7 +194,7 @@ export class Reader {
     app.shelf.openGapWidth = this.computeGapWidth();
 
     this.ink = new InkLayer(this.meta.id, d.Wp / d.Hp, (page) => this.onInkChanged(page), () => app.invalidate());
-    this.ink.onLost = () => app.ui.toast('No room left: your last marks could not be saved', 6000);
+    this.ink.onLost = () => app.ui.toast('空间不足，最近的批注未能保存', 6000);
     this.ink.load().then(() => this.refreshAllLeafTextures());
     this.placeLightFrame();
     this.measureView();
@@ -209,7 +209,7 @@ export class Reader {
     });
     Promise.all([store.getFile(this.meta.id), known])
       .then(([blob]) => {
-        if (!blob) throw new Error('The PDF file for this book is missing.');
+        if (!blob) throw new Error('找不到这本书的 PDF 文件。');
         return blob.arrayBuffer();
       })
       .then((buf) => openPdf(buf))
@@ -234,7 +234,7 @@ export class Reader {
       })
       .catch((err) => {
         console.error(err);
-        app.ui.toast(err.message || 'Could not open this PDF.');
+        app.ui.toast(err.message || '无法打开这本书。');
       });
 
     this.meta.openedAt = Date.now();
@@ -854,7 +854,7 @@ export class Reader {
         this.finger = null;
         this.jumpLanded = null;
         this.syncFinger();
-        this.app.ui.toast('Reading on from here', 1800);
+        this.app.ui.toast('从这里继续读', 1800);
       }
     }
     this.side = this.sideOf(this.s, this.side);

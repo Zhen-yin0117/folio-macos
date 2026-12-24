@@ -20,12 +20,12 @@ import { lightUniforms } from './bookmats.js';
 // ------------------------------------------------------------------ the lights on offer
 // settings: [min, max, default]. Only the candle has a timer; the rest switch on and off.
 export const LIGHTS = {
-  candle: { label: 'Candle', warmth: [1700, 2100, 1900], brightness: [0.6, 1.4, 1], liveliness: [0, 1.5, 1], side: 1, timer: true, off: 'Put it out', ended: 'The candle burned down', out: 'Candle out' },
-  oil: { label: 'Oil lamp', warmth: [1800, 2300, 2050], brightness: [0.6, 1.4, 1], liveliness: [0, 1.5, 0.6], side: 1, on: 'Light the lamp', off: 'Turn down the wick' },
-  desk: { label: "Banker's lamp", warmth: [2400, 3200, 2700], brightness: [0.45, 1.3, 1], liveliness: null, side: 1, on: 'Switch on', off: 'Switch off' },
-  fire: { label: 'Fireside', warmth: [1700, 2300, 1950], brightness: [0.5, 1.4, 1], liveliness: [0, 1.5, 1], side: -1, on: 'Light the fire', off: 'Let it die' },
-  sun: { label: 'Sunny window', time: [7, 20, 16.5], brightness: [0.5, 1.3, 1], liveliness: [0, 1.5, 0.8], side: -1, on: 'Open the curtains', off: 'Draw the curtains' },
-  rain: { label: 'Rainy window', warmth: [5600, 7500, 6500], brightness: [0.5, 1.3, 1], liveliness: [0, 1.5, 0.8], side: -1, on: 'Open the curtains', off: 'Draw the curtains' },
+  candle: { label: '蜡烛', warmth: [1700, 2100, 1900], brightness: [0.6, 1.4, 1], liveliness: [0, 1.5, 1], side: 1, timer: true, off: '熄灭', ended: '蜡烛已燃尽', out: '蜡烛已熄灭' },
+  oil: { label: '油灯', warmth: [1800, 2300, 2050], brightness: [0.6, 1.4, 1], liveliness: [0, 1.5, 0.6], side: 1, on: '点灯', off: '调低灯芯' },
+  desk: { label: "银行家台灯", warmth: [2400, 3200, 2700], brightness: [0.45, 1.3, 1], liveliness: null, side: 1, on: '开灯', off: '关灯' },
+  fire: { label: '壁炉', warmth: [1700, 2300, 1950], brightness: [0.5, 1.4, 1], liveliness: [0, 1.5, 1], side: -1, on: '点燃炉火', off: '熄灭炉火' },
+  sun: { label: '窗边日光', time: [7, 20, 16.5], brightness: [0.5, 1.3, 1], liveliness: [0, 1.5, 0.8], side: -1, on: '拉开窗帘', off: '拉上窗帘' },
+  rain: { label: '窗外落雨', warmth: [5600, 7500, 6500], brightness: [0.5, 1.3, 1], liveliness: [0, 1.5, 0.8], side: -1, on: '拉开窗帘', off: '拉上窗帘' },
 };
 
 const LS_KEY = 'folio.light.v1';
@@ -171,7 +171,7 @@ export class Lighting {
   get candle() {
     return this.source('candle');
   }
-  /** The candle, while it burns. */
+  /** The 蜡烛剩余 while it burns. */
   get candleLit() {
     const c = this.sources.candle;
     return c && c.isBurning ? c : null;
@@ -227,8 +227,8 @@ export class Lighting {
     if (s.id !== 'candle') return;
     const pages = Math.max(0, this.pagesRead - this.sittingStart);
     const L = LIGHTS.candle;
-    const pp = `${pages} page${pages === 1 ? '' : 's'}`;
-    const mins = `${Math.max(1, minutes)} min`;
+    const pp = `${pages} 页`;
+    const mins = `${Math.max(1, minutes)} 分钟`;
     this.app.ui.toast(`${reason === 'done' ? L.ended : L.out}: ${mins}, ${pp}`, reason === 'done' ? 4200 : 3000);
     this.app.ui.syncLight(this);
   }

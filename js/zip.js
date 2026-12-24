@@ -81,7 +81,7 @@ export async function unzip(file) {
   const tail = await view(file.size - 66000, file.size);
   let e = tail.byteLength - 22;
   while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('not a ZIP file');
+  if (e < 0) throw new Error('文件不是有效的 ZIP 压缩包');
   let size = tail.getUint32(e + 12, true);
   let dir = tail.getUint32(e + 16, true);
   if (e >= 20 && tail.getUint32(e - 20, true) === 0x07064b50) {

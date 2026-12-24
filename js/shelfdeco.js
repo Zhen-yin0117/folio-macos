@@ -7,10 +7,10 @@ import { makeSkin } from './binding.js';
 import { pictureFrom } from './bookmats.js';
 
 export const PLANK_STYLES = [
-  { key: 'none', label: 'None' },
-  { key: 'painted', label: 'Painted' },
-  { key: 'oak', label: 'Oak' },
-  { key: 'glass', label: 'Glass' },
+  { key: 'none', label: '无' },
+  { key: 'painted', label: '漆面' },
+  { key: 'oak', label: '橡木' },
+  { key: 'glass', label: '玻璃' },
 ];
 export const PLANK_T = 1.3; // thickness (world units)
 

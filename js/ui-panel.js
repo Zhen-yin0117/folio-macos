@@ -15,14 +15,14 @@ import { coverPic, spinePic, spineSize, tile } from './ui-pictures.js';
 
 const bytes = (n) => (n > 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n > 1e6 ? `${(n / 1e6).toFixed(n > 1e7 ? 0 : 1)} MB` : `${Math.max(1, Math.round((n || 0) / 1e3))} KB`);
 const byTitle = (a, b) => (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base', numeric: true });
-const books = (n) => `${n} ${n === 1 ? 'book' : 'books'}`;
+const books = (n) => `${n} 本书`;
 const read = (m) => (m.pages ? Math.min(100, Math.round((100 * readTo(m)) / m.pages)) : 0);
 
 /** A bin that asks before it acts: ✓ does it, × doesn't. */
 const binRow = (act, name, sure) => `<div class="confirm" data-ask="${act}">
   <button type="button" class="btn" data-act="${act}" aria-label="${name}" title="${name}">${ICON.trash}</button>
   <button type="button" class="btn red" data-act="${act}-yes" aria-label="${sure}" title="${sure}" hidden>${ICON.trash}${ICON.check}</button>
-  <button type="button" class="btn" data-act="${act}-no" aria-label="Keep it" hidden>${ICON.close}</button></div>`;
+  <button type="button" class="btn" data-act="${act}-no" aria-label="保留" hidden>${ICON.close}</button></div>`;
 function ask(body, act, go) {
   const row = body.querySelector(`[data-ask="${act}"]`);
   const [bin, yes, no] = row.children;
@@ -55,7 +55,7 @@ export class PanelUI {
     this.closePopovers();
     this.panelMode = mode;
     this.panel.dataset.side = mode === 'index' || mode === 'book' ? 'left' : 'right';
-    this.panel.setAttribute('aria-label', name || 'About this book');
+    this.panel.setAttribute('aria-label', name || '图书详情');
     this.panel.toggleAttribute('data-bare', !name && !tools);
     $('panel-name').hidden = tools.includes('class="find"');
     $('panel-name').textContent = name;
@@ -89,17 +89,17 @@ export class PanelUI {
     const body = this.openPanel(
       'index',
       books(metas.length),
-      `<div class="confirm" id="bulk-confirm" style="margin:4px 0 12px" hidden><button type="button" class="btn red" data-act="yes" aria-label="Delete them">${ICON.trash}<b class="count"></b>${ICON.check}</button><button type="button" class="btn" data-act="no" aria-label="Keep them">${ICON.close}</button></div>
+      `<div class="confirm" id="bulk-confirm" style="margin:4px 0 12px" hidden><button type="button" class="btn red" data-act="yes" aria-label="确认删除">${ICON.trash}<b class="count"></b>${ICON.check}</button><button type="button" class="btn" data-act="no" aria-label="保留">${ICON.close}</button></div>
        <ul class="rows books">${metas
          .map((m) => {
            const s = spineSize(app, m);
            const p = read(m);
-           return `<li><button type="button" data-id="${esc(m.id)}" class="${cur && cur.id === m.id ? 'here' : ''}"><span class="tick" aria-hidden="true">${ICON.check}</span><span class="sp" aria-hidden="true"><i class="cloth" data-kind="${bindingKind(m.look)}" style="--w:${s.w};--h:${s.h};--c:${m.look.cloth}"></i></span><span class="w"><b>${esc(m.title)}</b>${m.author ? `<small>${esc(m.author)}</small>` : ''}</span>${p ? `<span class="ring" style="--p:${p}" role="img" aria-label="${p} percent read"></span>` : ''}</button></li>`;
+           return `<li><button type="button" data-id="${esc(m.id)}" class="${cur && cur.id === m.id ? 'here' : ''}"><span class="tick" aria-hidden="true">${ICON.check}</span><span class="sp" aria-hidden="true"><i class="cloth" data-kind="${bindingKind(m.look)}" style="--w:${s.w};--h:${s.h};--c:${m.look.cloth}"></i></span><span class="w"><b>${esc(m.title)}</b>${m.author ? `<small>${esc(m.author)}</small>` : ''}</span>${p ? `<span class="ring" style="--p:${p}" role="img" aria-label="已读 ${p}%"></span>` : ''}</button></li>`;
          })
          .join('')}</ul>`,
-      `${field('f-books', 'Search your books')}<button type="button" class="ib" data-act="delete" aria-label="Delete the ticked books" title="Delete the ticked books" hidden>${ICON.trash}<b class="count"></b></button>
-       <button type="button" class="ib" data-act="all" aria-label="Tick all" title="Tick all" hidden>${ICON.all}</button>
-       <button type="button" class="ib" data-act="select" aria-label="Tick several" title="Tick several" aria-pressed="false">${ICON.select}</button>`,
+      `${field('f-books', '搜索书库')}<button type="button" class="ib" data-act="delete" aria-label="删除选中的书" title="删除选中的书" hidden>${ICON.trash}<b class="count"></b></button>
+       <button type="button" class="ib" data-act="all" aria-label="全选" title="全选" hidden>${ICON.all}</button>
+       <button type="button" class="ib" data-act="select" aria-label="多选" title="多选" aria-pressed="false">${ICON.select}</button>`,
     );
     const list = body.querySelector('.rows');
     const here = list.querySelector('.here');
@@ -181,7 +181,7 @@ export class PanelUI {
     const s = app.shelves.find((x) => x.id === row.shelfId);
     if (!s) {
       // the books that stand on no shelf yet: they can be given one
-      const body = this.openPanel('shelf', row.label || 'On no shelf', `<div class="card with"><input id="f-new" placeholder="New shelf" aria-label="Name of a new shelf" autocomplete="off" enterkeyhint="done"><button type="button" class="ib" data-act="create" aria-label="Make the shelf">${ICON.plus}</button></div>`);
+      const body = this.openPanel('shelf', row.label || '未上架', `<div class="card with"><input id="f-new" placeholder="新建书架" aria-label="新书架名称" autocomplete="off" enterkeyhint="done"><button type="button" class="ib" data-act="create" aria-label="创建书架">${ICON.plus}</button></div>`);
       const f = body.querySelector('#f-new');
       const make = () => {
         const v = f.value.trim();
@@ -198,13 +198,13 @@ export class PanelUI {
     const body = this.openPanel(
       'shelf',
       s.name,
-      `<section><div class="card"><input id="f-shelf-name" value="${esc(s.name)}" aria-label="The shelf's name" autocomplete="off" enterkeyhint="done"></div></section>
-       ${secs.length ? `<section><h3>Sections</h3><div class="card">${secs.map((x) => `<input data-sec="${esc(x)}" value="${esc(x)}" placeholder="No section" aria-label="A section's name" autocomplete="off" enterkeyhint="done">`).join('')}</div></section>` : ''}
+      `<section><div class="card"><input id="f-shelf-name" value="${esc(s.name)}" aria-label="书架名称" autocomplete="off" enterkeyhint="done"></div></section>
+       ${secs.length ? `<section><h3>分区</h3><div class="card">${secs.map((x) => `<input data-sec="${esc(x)}" value="${esc(x)}" placeholder="未分区" aria-label="分区名称" autocomplete="off" enterkeyhint="done">`).join('')}</div></section>` : ''}
        <section><ul class="rows checks">${[...app.metas]
          .sort(byTitle)
          .map((m) => `<li><label><input type="checkbox" data-id="${esc(m.id)}"${m.shelf === s.id ? ' checked' : ''}><span class="tick" aria-hidden="true">${ICON.check}</span><span class="w">${esc(m.title)}</span>${m.shelf && m.shelf !== s.id ? `<span class="n">${esc(nameOf(m.shelf))}</span>` : ''}</label></li>`)
          .join('')}</ul></section>
-       <section>${binRow('shelf', 'Remove the shelf; its books stay', 'Remove the shelf')}</section>`,
+       <section>${binRow('shelf', '移除书架，保留书籍', '移除书架')}</section>`,
     );
     body.querySelectorAll('[data-sec]').forEach((f) => {
       typing(f);
@@ -239,14 +239,14 @@ export class PanelUI {
     const app = this.app;
     const body = this.openPanel(
       'settings',
-      'Settings',
-      `<div class="seg" role="tablist"><button type="button" role="tab" data-tab="app" aria-label="Settings">${ICON.settings}</button><button type="button" role="tab" data-tab="help" aria-label="How to">${ICON.help}</button></div>
+      '设置',
+      `<div class="seg" role="tablist"><button type="button" role="tab" data-tab="app" aria-label="设置">${ICON.settings}</button><button type="button" role="tab" data-tab="help" aria-label="手势与快捷键" title="手势与快捷键">${ICON.help}</button></div>
        <div data-pane="app">
-         <section><h3>Paper</h3><div id="pe-lib"></div></section>
-         <section><div class="line"><span>Wears as you read</span><button type="button" class="switch" id="st-wear" role="switch" aria-checked="${app.livingWear}" aria-label="Books wear as you read them"></button></div>
-         <div class="line"><span>Strong shine-through</span><button type="button" class="switch" id="st-through" role="switch" aria-checked="${app.strongThrough}" aria-label="The other side’s print shows through more strongly"></button></div></section>
-         <section><h3>New books</h3><div class="kinds" id="st-bind" role="radiogroup" aria-label="Binding for new books">${this.kinds(defaultBinding(), '#6b2238')}</div></section>
-         <section><div class="line"><span>Storage</span><span class="quiet" id="st-storage"></span></div><div class="meter"><i id="st-bar"></i></div><div class="line" style="margin-top:6px"><span>Backup</span><span style="display:flex"><button type="button" class="ib" id="st-save" aria-label="Save everything in one file" title="Save everything in one file"${app.metas.length ? '' : ' disabled'}>${ICON.keep}</button><button type="button" class="ib" id="st-back" aria-label="Bring a backup back" title="Bring a backup back">${ICON.bring}</button></span></div><p class="quiet" id="st-keep" hidden>Add Folio to the Home Screen to keep your books safe.</p></section>
+         <section><h3>纸张</h3><div id="pe-lib"></div></section>
+         <section><div class="line"><span>随阅读逐渐磨损</span><button type="button" class="switch" id="st-wear" role="switch" aria-checked="${app.livingWear}" aria-label="随阅读逐渐磨损"></button></div>
+         <div class="line"><span>增强透印效果</span><button type="button" class="switch" id="st-through" role="switch" aria-checked="${app.strongThrough}" aria-label="增强背面文字透印效果"></button></div></section>
+         <section><h3>新书装帧</h3><div class="kinds" id="st-bind" role="radiogroup" aria-label="新书装帧">${this.kinds(defaultBinding(), '#6b2238')}</div></section>
+         <section><div class="line"><span>存储空间</span><span class="quiet" id="st-storage"></span></div><div class="meter"><i id="st-bar"></i></div><div class="line" style="margin-top:6px"><span>备份</span><span style="display:flex"><button type="button" class="ib" id="st-save" aria-label="备份整个书库" title="备份整个书库"${app.metas.length ? '' : ' disabled'}>${ICON.keep}</button><button type="button" class="ib" id="st-back" aria-label="恢复备份" title="恢复备份">${ICON.bring}</button></span></div><p class="quiet" id="st-keep" hidden>请定期备份书库。</p></section>
        </div>
        <div data-pane="help">${HOW}</div>`,
     );
@@ -275,7 +275,7 @@ export class PanelUI {
     Promise.all([storage && storage.estimate ? storage.estimate() : null, storage && storage.persisted ? storage.persisted() : null])
       .then(([est, kept]) => {
         if (est && est.usage != null) {
-          body.querySelector('#st-storage').textContent = est.quota ? `${bytes(est.usage)} of ${bytes(est.quota)}` : bytes(est.usage);
+          body.querySelector('#st-storage').textContent = est.quota ? `${bytes(est.usage)} / ${bytes(est.quota)}` : bytes(est.usage);
           if (est.quota) body.querySelector('#st-bar').style.width = `${Math.max(1, (100 * est.usage) / est.quota).toFixed(1)}%`;
         }
         // (the one thing that has to be said: the browser may clear it all unless the app is on the Home Screen)
@@ -314,9 +314,9 @@ export class PanelUI {
     const val = (k, p) => (k === 'gsm' ? Math.round(g0 * Math.pow(g1 / g0, p)) : Math.round(p * 100) / 100);
     const said = (k) => (k === 'gsm' ? `${Math.round(s.gsm)} g` : '');
     const row = (k, name) => slider({ k, min: 0, max: 1, step: 0.005, value: pos(k, s[k]), name, from: `<span>${name}</span>`, to: `<span data-v="${k}">${said(k)}</span>` }).replace('</span><span data-v', `<i style="left:calc(13px + (100% - 26px) * ${pos(k, own[k]).toFixed(4)})"></i></span><span data-v`);
-    host.innerHTML = `<div class="papers" role="radiogroup" aria-label="Paper">${PAPER_ORDER.map((k, i) => `<button type="button" role="radio" data-ptype="${k}" aria-checked="${k === s.type}"><span class="pic" style="${tile('papers', i, PAPER_ORDER.length)}"></span><small>${PAPER_TYPES[k].label}</small></button>`).join('')}
-      <button type="button" class="ib" data-act="pe-reset" aria-label="${esc(PAPER_TYPES[s.type].label)} as it came" title="${esc(PAPER_TYPES[s.type].label)} as it came" style="justify-self:center;align-self:center">${ICON.reset}</button></div>
-      ${row('gsm', 'Weight')}${row('surface', 'Tooth')}${row('sheen', 'Sheen')}${row('shade', 'Shade')}${row('age', 'Age')}${row('wear', 'Wear')}`;
+    host.innerHTML = `<div class="papers" role="radiogroup" aria-label="纸张">${PAPER_ORDER.map((k, i) => `<button type="button" role="radio" data-ptype="${k}" aria-checked="${k === s.type}"><span class="pic" style="--sheet:${PAPER_TYPES[k].tint}" aria-hidden="true">山光悦鸟性<br>潭影空人心</span><small>${PAPER_TYPES[k].label}</small></button>`).join('')}
+      <button type="button" class="ib" data-act="pe-reset" aria-label="${esc(PAPER_TYPES[s.type].label)}恢复默认" title="${esc(PAPER_TYPES[s.type].label)}恢复默认" style="justify-self:center;align-self:center">${ICON.reset}</button></div>
+      ${row('gsm', '克重')}${row('surface', '粗糙度')}${row('sheen', '光泽')}${row('shade', '纸色')}${row('age', '纸龄')}${row('wear', '磨损')}`;
     host.querySelectorAll('input[type="range"]').forEach((f) => {
       const { k } = f.dataset;
       f.addEventListener('input', () => {
@@ -357,32 +357,32 @@ export class PanelUI {
     const nums = new Numbers(meta);
     const { look } = meta;
     const cloths = CLOTHS.includes(look.cloth) ? CLOTHS : [look.cloth, ...CLOTHS];
-    const go = spread ? `Go on reading at page ${nums.name(page)}` : 'Open the book';
+    const go = spread ? `从第 ${nums.name(page)} 页继续阅读` : '打开书本';
 
     const body = this.openPanel(
       'details',
       '',
       `<div class="this-book"><div id="d-cover"></div><div><h1>${esc(meta.title)}</h1>${meta.author ? `<p>${esc(meta.author)}</p>` : ''}</div></div>
        <div class="goon">${reading ? '' : `<button type="button" class="btn main" data-act="open" aria-label="${go}" title="${go}">${ICON.open}${spread ? nums.name(page) : ''}</button>`}<div class="meter"><i style="width:${read({ ...meta, spread })}%"></i></div><span class="quiet">${reading ? `${nums.name(page)} / ` : ''}${reading ? nums.name(meta.pages) : meta.pages}</span></div>
-       <div class="seg" role="tablist" style="margin-top:22px"${reading ? ' hidden' : ''}><button type="button" role="tab" data-tab="reading" aria-label="Contents and marks" title="Contents and marks">${ICON.index}</button><button type="button" role="tab" data-tab="book" aria-label="The book itself" title="The book itself">${ICON.book}</button></div>
+       <div class="seg" role="tablist" style="margin-top:22px"${reading ? ' hidden' : ''}><button type="button" role="tab" data-tab="reading" aria-label="目录与标记" title="目录与标记">${ICON.index}</button><button type="button" role="tab" data-tab="book" aria-label="装帧与纸张" title="装帧与纸张">${ICON.book}</button></div>
        <div data-pane="reading">
-         <section id="d-flags"${flags.length ? '' : ' hidden'}><div class="chips">${flags.map((f) => `<button type="button" class="strip" data-page="${f.page}" aria-label="Bookmark, page ${esc(f.label)}">${esc(f.name || f.label)}</button>`).join('')}</div></section>
+         <section id="d-flags"${flags.length ? '' : ' hidden'}><div class="chips">${flags.map((f) => `<button type="button" class="strip" data-page="${f.page}" aria-label="书签，第 ${esc(f.label)} 页">${esc(f.name || f.label)}</button>`).join('')}</div></section>
          <section id="d-marks" hidden></section>
          ${outline.length ? `<section><ul class="rows">${outline.map((o, i) => `<li><button type="button" class="d${Math.min(3, o.depth)}${i === here ? ' here' : ''}" data-page="${o.page || ''}"><span>${esc(o.title)}</span><span class="n">${o.page ? esc(nums.name(o.page)) : ''}</span></button></li>`).join('')}</ul></section>` : ''}
        </div>
        <div data-pane="book">
-         <section><div class="card"><input id="f-title" value="${esc(meta.title)}" aria-label="Title" autocomplete="off" enterkeyhint="done"><input id="f-author" value="${esc(meta.author)}" placeholder="Author" aria-label="Author" autocomplete="off" enterkeyhint="done"></div></section>
+         <section><div class="card"><input id="f-title" value="${esc(meta.title)}" aria-label="书名" autocomplete="off" enterkeyhint="done"><input id="f-author" value="${esc(meta.author)}" placeholder="作者" aria-label="作者" autocomplete="off" enterkeyhint="done"></div></section>
          <section><div class="card">
-           <select id="f-shelf" aria-label="Shelf"><option value="">On no shelf</option>${app.shelves.map((x) => `<option value="${esc(x.id)}"${meta.shelf === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="__new">New shelf …</option></select>
-           <input id="f-new-shelf" placeholder="Its name" aria-label="Name of the new shelf" autocomplete="off" enterkeyhint="done" hidden>
-           <input id="f-section" value="${esc(meta.section || '')}" placeholder="Section" aria-label="Section" autocomplete="off" enterkeyhint="done" list="f-sections"${meta.shelf ? '' : ' hidden'}>
+           <select id="f-shelf" aria-label="书架"><option value="">未上架</option>${app.shelves.map((x) => `<option value="${esc(x.id)}"${meta.shelf === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}<option value="__new">新建书架…</option></select>
+           <input id="f-new-shelf" placeholder="名称" aria-label="新书架名称" autocomplete="off" enterkeyhint="done" hidden>
+           <input id="f-section" value="${esc(meta.section || '')}" placeholder="分区" aria-label="分区" autocomplete="off" enterkeyhint="done" list="f-sections"${meta.shelf ? '' : ' hidden'}>
            <datalist id="f-sections">${sectionsOf(app.metas, meta.shelf).map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div></section>
-         <section><div class="cloths" role="radiogroup" aria-label="Colour">${cloths.map((c) => `<button type="button" role="radio" class="pic cloth" data-cloth="${c}" data-kind="${bindingKind(look)}" style="--c:${c}" aria-checked="${c === look.cloth}" aria-label="${CLOTH_NAMES[c] || 'Its own colour'}" title="${CLOTH_NAMES[c] || 'Its own colour'}"></button>`).join('')}</div></section>
-         <section><div class="kinds" role="radiogroup" aria-label="Bound in">${this.kinds(bindingKind(look), look.cloth)}<button type="button" class="btn" data-act="material-all">All books</button></div></section>
+         <section><div class="cloths" role="radiogroup" aria-label="颜色">${cloths.map((c) => `<button type="button" role="radio" class="pic cloth" data-cloth="${c}" data-kind="${bindingKind(look)}" style="--c:${c}" aria-checked="${c === look.cloth}" aria-label="${CLOTH_NAMES[c] || '封面原色'}" title="${CLOTH_NAMES[c] || '封面原色'}"></button>`).join('')}</div></section>
+         <section><div class="kinds" role="radiogroup" aria-label="装帧">${this.kinds(bindingKind(look), look.cloth)}<button type="button" class="btn" data-act="material-all">应用到全部图书</button></div></section>
          <section><div class="covers" id="d-covers"></div></section>
-         <section><h3>Paper</h3><div id="pe-book"></div><button type="button" class="btn" data-act="paper-lib"${meta.paper ? '' : ' hidden'}>Like the others</button></section>
-         <section><p class="quiet">${esc(meta.fileName || '')}<br>${bytes(meta.size)}, ${meta.pages} pages</p>
-           <div class="confirm" style="margin-top:12px"><button type="button" class="btn" data-act="export" aria-label="Export the PDF with its marks" title="Export the PDF with its marks" style="flex:1">${ICON.share}</button><div style="flex:1">${binRow('remove', 'Remove the book', 'Remove it, with its marks')}</div></div></section>
+         <section><h3>纸张</h3><div id="pe-book"></div><button type="button" class="btn" data-act="paper-lib"${meta.paper ? '' : ' hidden'}>使用书库默认设置</button></section>
+         <section><p class="quiet">${esc(meta.fileName || '')}<br>${bytes(meta.size)}, ${meta.pages} 页</p>
+           <div class="confirm" style="margin-top:12px"><button type="button" class="btn" data-act="export" aria-label="导出带批注的 PDF" title="导出带批注的 PDF" style="flex:1">${ICON.share}</button><div style="flex:1">${binRow('remove', '删除本书', '删除本书及批注')}</div></div></section>
        </div>`,
     );
     $('panel-name').textContent = meta.title;
@@ -464,7 +464,7 @@ export class PanelUI {
     const on = [...marks.keys()].filter((p) => marks.get(p).length).sort((a, b) => a - b);
     const box = q('#d-marks');
     box.hidden = !on.length;
-    box.innerHTML = `<div class="chips"><span style="align-self:center;color:var(--text2)">${ICON.mark}</span>${on.slice(0, 300).map((p) => `<button type="button" data-page="${p}" aria-label="Your marks on page ${esc(nums.name(p))}">${esc(nums.name(p))}</button>`).join('')}</div>`;
+    box.innerHTML = `<div class="chips"><span style="align-self:center;color:var(--text2)">${ICON.mark}</span>${on.slice(0, 300).map((p) => `<button type="button" data-page="${p}" aria-label="第 ${esc(nums.name(p))} 页的批注">${esc(nums.name(p))}</button>`).join('')}</div>`;
   }
 
   /** How it is bound and what it is printed on. */
@@ -478,7 +478,7 @@ export class PanelUI {
       const t = ++turn;
       const { look } = meta;
       const pics = [];
-      for (const [mode, name] of [['image', "The PDF's first page"], ['cloth', 'Stamped']]) pics.push([`data-cover="${mode}"`, name, look.coverMode === mode, await coverPic(app, meta, { ...look, coverMode: mode }, 104)]);
+      for (const [mode, name] of [['image', "原书封面"], ['cloth', '烫印封面']]) pics.push([`data-cover="${mode}"`, name, look.coverMode === mode, await coverPic(app, meta, { ...look, coverMode: mode }, 104)]);
       for (const s of SPINES) pics.push([`data-spine="${s.key}"`, s.label, look.spineStyle === s.key, await spinePic(app, meta, { ...look, spineStyle: s.key }, 104)]);
       if (t !== turn || this.panelMode !== 'details' || !document.contains(box)) return;
       box.replaceChildren(
@@ -548,27 +548,27 @@ export class PanelUI {
 const draw = (d) => `<svg viewBox="0 0 74 52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path opacity=".45" d="M37 46c-6-4-17-5-30-3V11c13-2 24-1 30 3 6-4 17-5 30-3v32c-13-2-24-1-30 3zM37 14v32"/>${d}</svg>`;
 const tip = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="currentColor" stroke="none"/>`;
 const HOW = `<section><div class="how">
-  ${draw(`${tip(61, 29)}<path d="M53 29H33M38 24l-5 5 5 5"/>`)}<span>Swipe, tap a side, or take the page by a corner</span>
-  ${draw(`${tip(37, 27)}<circle cx="37" cy="27" r="9.5"/>`)}<span>Tap the middle to show or hide the buttons</span>
-  ${draw(`${tip(28, 34)}${tip(46, 20)}<path d="M23 38l-5 4M51 16l5-4"/>`)}<span>Pinch, or tap the text twice</span>
-  ${draw(`<path d="M16 24h12M54 24h12"/><path d="M30 16h22v16H30z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M34 24h14"/>${tip(43, 31)}`)}<span>Hold a word to copy, mark or look it up; draw on for more</span>
-  ${draw(`<path d="M37 14C42 5 50 2 58 4c-7 7-12 17-21 42"/>${tip(54, 12)}`)}<span>Touch a page in the air and it stops</span>
-  ${draw('<path d="M50 12V3h6v8" fill="var(--flag)" stroke="none"/><path d="M50 12V3h6v8" stroke="var(--flag)"/>')}<span>Tap a flag, then once more to go there</span>
-  ${draw('<path d="M17 34c4-6 7-6 9-2s5 1 7-1"/><path d="M33 31l3-6L52 9l4 4-16 16z"/>')}<span>Hold a tool for its colours and more</span>
-  ${draw(`<path d="M30 16h9v26h-9z" fill="var(--panel)"/>${tip(34.5, 29)}<path d="M21 29h-7M17 25l-4 4 4 4M48 29h8M53 25l4 4-4 4"/>`)}<span>Hold a book to move it along the shelf</span>
+  ${draw(`${tip(61, 29)}<path d="M53 29H33M38 24l-5 5 5 5"/>`)}<span>左右滑动、点击书页两侧，或拖动页角翻页</span>
+  ${draw(`${tip(37, 27)}<circle cx="37" cy="27" r="9.5"/>`)}<span>点击书页中间，显示或隐藏工具栏</span>
+  ${draw(`${tip(28, 34)}${tip(46, 20)}<path d="M23 38l-5 4M51 16l5-4"/>`)}<span>双指捏合或张开，或双击文字缩放</span>
+  ${draw(`<path d="M16 24h12M54 24h12"/><path d="M30 16h22v16H30z" fill="currentColor" fill-opacity=".3" stroke="none"/><path d="M34 24h14"/>${tip(43, 31)}`)}<span>长按文字可复制、标记或查词，拖动可扩大选区</span>
+  ${draw(`<path d="M37 14C42 5 50 2 58 4c-7 7-12 17-21 42"/>${tip(54, 12)}`)}<span>按住正在翻动的书页，让它停下</span>
+  ${draw('<path d="M50 12V3h6v8" fill="var(--flag)" stroke="none"/><path d="M50 12V3h6v8" stroke="var(--flag)"/>')}<span>点击书签查看位置，再点一次跳转</span>
+  ${draw('<path d="M17 34c4-6 7-6 9-2s5 1 7-1"/><path d="M33 31l3-6L52 9l4 4-16 16z"/>')}<span>长按工具，调整颜色等选项</span>
+  ${draw(`<path d="M30 16h9v26h-9z" fill="var(--panel)"/>${tip(34.5, 29)}<path d="M21 29h-7M17 25l-4 4 4 4M48 29h8M53 25l4 4-4 4"/>`)}<span>长按书本，左右拖动调整书架顺序</span>
 </div></section>
 <section class="keys">${[
-  ['← →', 'Page, or book'],
-  ['Enter', 'Open'],
-  ['Esc', 'Close'],
-  ['H P G E', 'Highlighter, pen, pencil, eraser'],
-  ['⌘ F', 'Search'],
-  ['⌘ Z', 'Undo; with ⇧, redo'],
-  ['B', 'Bookmark'],
-  ['R', 'Back to where you were'],
-  ['+ − 0', 'Zoom'],
-  ['M', 'Reading glass'],
-  ['L', 'Light and room'],
+  ['← →', '翻页或切换书本'],
+  ['Enter', '打开书本'],
+  ['Esc', '关闭书本或面板'],
+  ['H P G E', '荧光笔、钢笔、铅笔、橡皮擦'],
+  ['⌘ F', '搜索'],
+  ['⌘ Z', '撤销，按住 ⇧ 可重做'],
+  ['B', '添加或移除书签'],
+  ['R', '返回之前的阅读位置'],
+  ['+ − 0', '放大、缩小、还原'],
+  ['M', '放大镜'],
+  ['L', '灯光与场景'],
 ]
   .map(([k, w]) => `<kbd>${k}</kbd><span>${w}</span>`)
   .join('')}</section>`;

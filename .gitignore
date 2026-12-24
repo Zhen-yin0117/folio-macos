@@ -1,0 +1,12 @@
+.DS_Store
+dist/
+node_modules/
+*.app/
+*.epub
+*.pdf
+*.mp4
+*.mov
+*.wav
+*.dat
+*.zip
+.env*

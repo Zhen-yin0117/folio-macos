@@ -39,10 +39,10 @@ export class BookUI {
   async copy(text) {
     try {
       await navigator.clipboard.writeText(text);
-      this.toast('Copied', 1200);
+      this.toast('已复制', 1200);
       return true;
     } catch {
-      this.toast('Could not copy', 2400);
+      this.toast('复制失败', 2400);
       return false;
     }
   }
@@ -82,12 +82,12 @@ export class BookUI {
       `<div class="meter" id="f-way" hidden><i></i></div>
        <div id="f-finds" hidden></div>
        <div id="f-rest">
-         <div class="seg" role="tablist">${outline.length ? t('contents', 'index', 'Contents') : ''}${t('pages', 'pages', 'Pages')}${t('notes', 'mark', 'Your notes')}<button type="button" data-act="all" aria-label="All books" title="All books">${ICON.shelf}</button></div>
+         <div class="seg" role="tablist">${outline.length ? t('contents', 'index', '目录') : ''}${t('pages', 'pages', '页面')}${t('notes', 'mark', '我的笔记')}<button type="button" data-act="all" aria-label="全部图书" title="全部图书">${ICON.shelf}</button></div>
          <div data-pane="contents"><ul class="rows">${outline.map((o, i) => `<li><button type="button" class="d${Math.min(3, o.depth)}${i === here ? ' here' : ''}" data-page="${o.page || ''}"><span>${esc(o.title)}</span><span class="n">${o.page ? r.pageName(o.page) : ''}</span></button></li>`).join('')}</ul></div>
          <div data-pane="pages"><div class="thumbs" style="--shape:${(r.d.Wp / r.d.Hp).toFixed(4)}"></div></div>
          <div data-pane="notes"></div>
        </div>`,
-      field('f-q', 'Search in this book', finding && r.search ? r.search.q : ''),
+      field('f-q', '搜索书中内容', finding && r.search ? r.search.q : ''),
     );
     this.panel.setAttribute('aria-label', meta.title);
     const f = $('f-q');
@@ -162,7 +162,7 @@ export class BookUI {
     way.firstElementChild.style.width = `${(100 * text.done) / r.meta.pages}%`;
     if (!s) return;
     if (!s.hits.length) {
-      box.innerHTML = text.ready && text.empty ? '<p class="quiet">This scan has pictures of its pages, but no words to search.</p>' : '';
+      box.innerHTML = text.ready && text.empty ? '<p class="quiet">本书为扫描图片，没有可搜索的文字。</p>' : '';
       return;
     }
     const row = (h, i) => {
@@ -174,7 +174,7 @@ export class BookUI {
     let to = Math.min(s.hits.length, from + AT_ONCE);
     const rows = (a, b) => s.hits.slice(a, b).map((h, k) => row(h, a + k)).join('');
     const top = this.panelBody.scrollTop;
-    box.innerHTML = `${from ? `<button type="button" class="btn more" aria-label="The ones before">${ICON.up}</button>` : ''}<ul class="rows finds">${rows(from, to)}</ul><i class="end"></i>`;
+    box.innerHTML = `${from ? `<button type="button" class="btn more" aria-label="之前的结果">${ICON.up}</button>` : ''}<ul class="rows finds">${rows(from, to)}</ul><i class="end"></i>`;
     const list = box.querySelector('ul');
     const before = box.querySelector('.more');
     if (before)
@@ -218,7 +218,7 @@ export class BookUI {
     $('bar-name').hidden = on || !$('bar-name').textContent;
     if (!on) return;
     $('find-what').innerHTML = `<span>${esc(s.q)}</span><small>${s.at >= 0 ? `${s.at + 1} / ` : ''}${s.hits.length}</small>`;
-    nameIt($('find-what'), `${s.q}: ${s.at >= 0 ? `${s.at + 1} of ` : ''}${s.hits.length}`);
+    nameIt($('find-what'), `${s.q}: ${s.at >= 0 ? `${s.at + 1} / ` : ''}${s.hits.length}`);
     for (const id of ['find-prev', 'find-next']) $(id).disabled = !s.hits.length;
   }
 
@@ -230,7 +230,7 @@ export class BookUI {
     const now = new Set(r.solo ? [r.pageHere()] : Object.values(r.spreadPages()));
     const parts = [];
     const flags = new Set((r.meta.bookmarks || []).map((s) => pageOf(from, pages, s)));
-    for (let n = firstInside(from); n <= pages; n++) parts.push(`<button type="button" data-page="${n}"${now.has(n) ? ' class="here"' : ''} aria-label="Page ${esc(r.pageName(n))}"><i${flags.has(n) ? ' class="flagged"' : ''}></i>${esc(r.pageName(n))}</button>`);
+    for (let n = firstInside(from); n <= pages; n++) parts.push(`<button type="button" data-page="${n}"${now.has(n) ? ' class="here"' : ''} aria-label="页码 ${esc(r.pageName(n))}"><i${flags.has(n) ? ' class="flagged"' : ''}></i>${esc(r.pageName(n))}</button>`);
     box.innerHTML = parts.join('');
     const seen = new Set();
     const eye = new IntersectionObserver(
@@ -275,14 +275,14 @@ export class BookUI {
     for (const page of ink.pagesWithMarks()) for (const g of notesOn(ink.marks.get(page), ink.aspect)) rows.push({ page, ...g });
     rows.sort((a, b) => a.page - b.page || (a.flag != null ? -1 : a.y ?? 0) - (b.flag != null ? -1 : b.y ?? 0));
     if (!rows.length) {
-      box.innerHTML = `<div class="none" role="img" aria-label="No bookmarks or marks yet">${ICON.flag}${ICON.mark}</div>`;
+      box.innerHTML = `<div class="none" role="img" aria-label="还没有书签或批注">${ICON.flag}${ICON.mark}</div>`;
       return;
     }
-    box.innerHTML = `<div class="line" style="justify-content:flex-end" hidden><button type="button" class="ib" data-act="copy-notes" aria-label="Copy the highlighted words" title="Copy the highlighted words">${ICON.copy}</button></div>
+    box.innerHTML = `<div class="line" style="justify-content:flex-end" hidden><button type="button" class="ib" data-act="copy-notes" aria-label="复制高亮文字" title="复制高亮文字">${ICON.copy}</button></div>
       <ul class="rows notes">${rows
         .map((x, i) =>
           x.flag != null
-            ? `<li class="flag"><i></i><input data-flag="${x.flag}" value="${esc((meta.flagNames || {})[x.flag] || '')}" placeholder="${esc(chapter(x.page) || 'Bookmark')}" aria-label="The bookmark's name" autocomplete="off" enterkeyhint="done"><button type="button" class="n" data-page="${x.page}" aria-label="Go to page ${esc(r.pageName(x.page))}">${esc(r.pageName(x.page))}</button></li>`
+            ? `<li class="flag"><i></i><input data-flag="${x.flag}" value="${esc((meta.flagNames || {})[x.flag] || '')}" placeholder="${esc(chapter(x.page) || '书签')}" aria-label="书签名称" autocomplete="off" enterkeyhint="done"><button type="button" class="n" data-page="${x.page}" aria-label="前往第 ${esc(r.pageName(x.page))} 页">${esc(r.pageName(x.page))}</button></li>`
             : `<li><button type="button" data-page="${x.page}" data-note="${i}"${x.color ? ` style="--c:rgb(${x.color.join(',')})"` : ''}>${x.color ? '<span class="w lit"></span>' : '<canvas></canvas>'}<span class="n">${esc(r.pageName(x.page))}</span></button></li>`,
         )
         .join('')}</ul>`;
@@ -337,7 +337,7 @@ export class BookUI {
     for (const b of el.querySelectorAll('[data-mark]')) {
       const c = inkSettings.markerColor(b.dataset.mark);
       b.firstElementChild.style.background = c.ui;
-      nameIt(b, `Highlight, ${c.name.toLowerCase()}`);
+      nameIt(b, `高亮 · ${c.name.toLowerCase()}`);
     }
     this.closePopovers();
     el.hidden = false;

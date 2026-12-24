@@ -1,3 +1,4 @@
+import {typeset} from './epub.js';
 // Import PDFs into the library and export them back out with annotations flattened in.
 
 import { openPdf, readMeta, readOutline, renderPageToCanvas, canvasToBlob } from './pdfdoc.js';
@@ -30,22 +31,24 @@ export async function importFiles(files, existing, onProgress, { shelf = null, s
   const list = [...files];
   for (let i = 0; i < list.length; i++) {
     const file = list[i];
-    if (!/pdf/i.test(file.type) && !/\.pdf$/i.test(file.name)) {
+    if (!/pdf/i.test(file.type) && !/\.(pdf|epub)$/i.test(file.name)) {
       skipped.push(file.name);
       continue;
     }
     onProgress && onProgress(i, list.length, file.name);
     let doc = null;
     try {
-      const buf = await file.arrayBuffer();
+      const epub = /\.epub$/i.test(file.name) ? await typeset(file) : null;
+      const buf = epub ? epub.buf : await file.arrayBuffer();
       doc = await openPdf(buf);
-      const fp = `${(doc.fingerprints && doc.fingerprints[0]) || ''}:${file.size}`;
+      const fp = epub?.fingerprint || `${(doc.fingerprints && doc.fingerprints[0]) || ''}:${file.size}`;
       if (known.has(fp)) {
         skipped.push(file.name);
         if (byPrint.has(fp)) already.push({ meta: byPrint.get(fp), file });
         continue;
       }
       const m = await readMeta(doc, file.name);
+      if(epub) Object.assign(m,{title:epub.title,author:epub.author});
       const outline = await readOutline(doc);
       const coverW = 1024;
       const cover = await renderPageToCanvas(doc, 1, coverW, Math.round(coverW / m.coverAspect));
@@ -77,7 +80,8 @@ export async function importFiles(files, existing, onProgress, { shelf = null, s
         section: (shelf && sectionFor && sectionFor(file)) || null,
         ...(order != null ? { order: order + i } : {}),
       };
-      if (analysis.text) meta.cut = 1; // (should you want it on the outside, it is still there to read)
+      if(epub){meta.cut=2;look.coverMode="image";}
+      else if (analysis.text) meta.cut = 1; // (should you want it on the outside, it is still there to read)
       else if (look.coverMode === 'image') meta.cut = await coverCut(doc).catch(() => undefined);
       if (fromFor(meta) > 1) meta.from = fromFor(meta);
       await store.addBook(meta, new Blob([buf], { type: 'application/pdf' }), coverBlob);
@@ -105,7 +109,7 @@ const HIDDEN = (seg) => seg.startsWith('.') || seg === '__MACOSX';
  */
 export function folderShelves(files, pathOf = (f) => f.webkitRelativePath || f.name) {
   const out = new Map();
-  const isPdf = (f) => /pdf/i.test(f.type) || /\.pdf$/i.test(f.name);
+  const isPdf = (f) => /pdf/i.test(f.type) || /\.(pdf|epub)$/i.test(f.name);
   const list = [...files]
     .map((f) => ({ f, parts: pathOf(f).split('/').filter(Boolean) }))
     .filter(({ f, parts }) => isPdf(f) && !parts.some(HIDDEN))
@@ -193,7 +197,7 @@ function boxToPdf(u, v, page, boxAspect) {
 export async function exportAnnotated(meta) {
   const { PDFDocument, rgb, BlendMode } = await import('../vendor/pdf-lib/pdf-lib.esm.min.js');
   const blob = await store.getFile(meta.id);
-  if (!blob) throw new Error('The PDF file is missing.');
+  if (!blob) throw new Error('找不到 PDF 文件。');
   const bytes = await blob.arrayBuffer();
   const marks = await store.getMarks(meta.id);
   const d = bookDims(meta.pages, meta.aspect);
@@ -237,6 +241,6 @@ export async function exportAnnotated(meta) {
     }
   }
   const out = await pdf.save();
-  const base = (meta.fileName || meta.title || 'book').replace(/\.pdf$/i, '');
+  const base = (meta.fileName || meta.title || 'book').replace(/\.(pdf|epub)$/i, '');
   return { blob: new Blob([out], { type: 'application/pdf' }), name: `${base} (annotated).pdf`, count };
 }
