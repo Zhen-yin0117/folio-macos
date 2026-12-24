@@ -8,7 +8,7 @@
 
 本仓库保留了原项目截至 [0225c88](https://github.com/proclus381/folio/commit/0225c886afb2362fe3107d01c3c8d606fd5c18b2) 的提交历史。感谢原作者及所有贡献者。
 
-[观看 60 秒演示 · 1080p](demo/Folio-Reading.mp4)
+[观看 64 秒演示 · 1080p](demo/Folio-Reading.mp4)
 
 演示片使用独立书库，部分书脊与封面为示例。安装包不含演示书籍。
 
