@@ -144,7 +144,8 @@ class App {
     this.ui.syncLight(this.lighting);
     store.persist();
     requestAnimationFrame((t) => this.frame(t));
-    setTimeout(() => this.reader.warm(), 1500); // the open book's parts and shaders, before the first one opens
+    requestIdleCallback(() => this.ui.primeSettings(), { timeout: 900 });
+    setTimeout(() => this.reader.warm(), 500); // the open book's parts and shaders, before the first one opens
   }
 
   // ================================================================= renderer & scene
@@ -244,6 +245,7 @@ class App {
 
   // ================================================================= library
   async loadLibrary(selectId, { animate = false } = {}) {
+    this.reader.dropPreview();
     this.metas = await store.listBooks();
     // books from before one type system for every spine were given a random style (serif, mono or sans): they
     // take the house style once; a style picked later in Details stays
@@ -724,7 +726,19 @@ class App {
     // past, nor at launch)
     clearTimeout(this.paperPrepT);
     const type = this.paperFor(entry.meta).type;
-    this.paperPrepT = setTimeout(() => this.shared.paper.prepare(type), 2500);
+    this.reader.dropPreview();
+    this.paperPrepT = setTimeout(() => {
+      if (this.reader.isOpen || this.currentMeta() !== entry.meta) return;
+      this.shared.paper.use(type);
+      this.reader.preview(entry.meta);
+      requestIdleCallback(() => {
+        if (this.reader.isOpen || this.currentMeta() !== entry.meta) return;
+        this.reader.placeholderFor(entry.d, entry.meta);
+        requestIdleCallback(() => {
+          if (!this.reader.isOpen && this.currentMeta() === entry.meta) this.reader.primeSpread(entry);
+        });
+      });
+    }, 850);
     if (this.theme === 'color') this.setTheme(entry.look);
   }
 

@@ -166,7 +166,9 @@ class RenderQueue {
       job.reject(e);
     }
     // yield to the frame loop between renders
-    await new Promise((r) => setTimeout(r, 0));
+    if (!document.hidden && this.jobs.length && this.jobs.every(j => j.priority > 1)) {
+      await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    } else await new Promise(r => setTimeout(r, 0));
     this.running.delete(lane);
     this.pump();
   }

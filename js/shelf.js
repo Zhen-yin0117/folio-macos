@@ -792,8 +792,14 @@ export class Shelf {
         b.c = [p.x - w * c - t * s, p.z + w * s - t * c, p.x + w * c - t * s, p.z - w * s - t * c, p.x + w * c + t * s, p.z - w * s + t * c, p.x - w * c + t * s, p.z + w * s + t * c];
         if (e === this.hiddenEntry) continue; // (it's in your hands)
         seen.push(e);
-        sum = (sum * 31 + p.x * 7.13 + p.y * 3.77 + p.z * 5.39 + e.yaw * 11.7 + h) % 1e9;
+        sum = (sum * 31 + p.x * 7.13 + p.y * 3.77 + p.z * 5.39 + b.yaw * 11.7 + h) % 1e9;
         // (the book in front stands a little before the others: no light gets through behind it)
+        // While held over the shelf the book no longer seals the space behind it.
+        const lifted = app.views?.lift && e === this.entries[this.selected] && !app.reader.isOpen ? app.views.lift : 0;
+        if (lifted) {
+          all.push({ ...b, y1: b.y0 + 2*h*(1 - .93*lifted) });
+          continue;
+        }
         const behind = Math.max(0, Math.min(FACE_PULL, p.z - SHELF_Z - t + 0.6)) * Math.abs(c) * Math.abs(c);
         if (Math.abs(p.x) < reach) all.push(behind > 0.05 ? { ...b, z: p.z - behind / 2, t: t + behind / 2 } : b);
       }

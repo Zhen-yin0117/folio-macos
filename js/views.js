@@ -42,7 +42,9 @@ export class Views {
       }
       void main(){
         float f=smoothstep(0.,1.,blend);
-        gl_FragColor=vec4(mix(photo(first,-.015*f),photo(second,.015*(1.-f)),f),1.);
+        vec3 c=photo(second,.015*(1.-f));
+        if(f<1.) c=mix(photo(first,-.015*f),c,f);
+        gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`
     }));
@@ -81,7 +83,7 @@ export class Views {
       const b=document.createElement('button');
       b.type='button';b.dataset.view=k;
       b.title=b.textContent=this.title(k);
-      if(k!==off)b.style.backgroundImage='linear-gradient(transparent 24%,#15100cc9),url("'+(k==='custom'?this.custom:url(k))+'")';
+      if(k!==off)b.style.backgroundImage='linear-gradient(transparent 24%,#15100cc9),url("'+(k==='custom'?this.custom:'assets/previews/'+k+'.jpg')+'")';
       b.onclick=()=>this.select(k);
       return b;
     }));
@@ -102,6 +104,7 @@ export class Views {
       save('auto','0');
     }
     const ticket=++this.token;
+    if(key===this.active && key!=='custom' && this.center)return;
     let texture=null;
     if(key!==off){
       try{
@@ -172,8 +175,10 @@ export class Views {
       this.drag=[e.clientX,e.clientY,this.spin,this.tilt];
     },true);
     window.addEventListener('pointermove',e=>{
-      if(this.drag||this.mesh.visible)app.invalidate();
-      this.mouse.set(e.clientX/innerWidth-.5,.5-e.clientY/innerHeight);
+      if(this.drag)app.invalidate();
+      if(e.target===c && !this.inside && !app.reader.isOpen && !app.ui.panelMode && !reduce.matches){
+        this.mouse.set(e.clientX/innerWidth-.5,.5-e.clientY/innerHeight);
+      }
       if(this.drag){
         const [x,y,a,b]=this.drag;
         this.spin=a+(e.clientX-x)*.012;

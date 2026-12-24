@@ -73,6 +73,9 @@ export class PanelUI {
     if (this.panel.contains(document.activeElement)) document.activeElement.blur(); // (a name being typed is kept)
     this.panel.hidden = true;
     this.panelMode = null;
+    if (was === 'settings') requestIdleCallback(() => {
+      if (!this.settingsCache && !this.panelMode && !this.app.reader.isOpen) this.openSettings('app', true);
+    });
     if (was === 'book') {
       this.app.reader.forgetThumbs();
       this.syncFinder();
@@ -235,11 +238,32 @@ export class PanelUI {
   }
 
   // ------------------------------------------------------------------ settings
-  openSettings(tab = 'app') {
+  primeSettings() {
+    for (const name of ['bindings', 'papers', 'lights', 'tray', 'boards']) {
+      const img = new Image();
+      img.src = 'assets/ui/' + name + '.webp';
+      img.decode().catch(() => {});
+    }
+    if (!this.panelMode && !this.app.reader.isOpen) this.openSettings('app', true);
+  }
+
+  openSettings(tab = 'app', prepare = false) {
     const app = this.app;
-    const body = this.openPanel(
-      'settings',
-      '设置',
+    const key = JSON.stringify([app.libraryPaper, app.livingWear, app.strongThrough, defaultBinding(), !!app.metas.length]);
+    if (!prepare && this.settingsCache?.key === key) {
+      const node = this.settingsCache.body;
+      this.settingsCache = null;
+      this.openPanel('settings', '设置', '').append(node);
+      this.updateStorage(node);
+      if (tab !== 'app') node.querySelector('[data-tab=help]').click();
+      return;
+    }
+    this.settingsCache = null;
+    const body = document.createElement('div');
+    body.style.display = 'contents';
+    if (prepare) this.settingsCache = { key, body };
+    else this.openPanel('settings', '设置', '').append(body);
+    body.innerHTML =
       `<div class="seg" role="tablist"><button type="button" role="tab" data-tab="app" aria-label="设置">${ICON.settings}</button><button type="button" role="tab" data-tab="help" aria-label="手势与快捷键" title="手势与快捷键">${ICON.help}</button></div>
        <div data-pane="app">
          <section><h3>纸张</h3><div id="pe-lib"></div></section>
@@ -248,8 +272,7 @@ export class PanelUI {
          <section><h3>新书装帧</h3><div class="kinds" id="st-bind" role="radiogroup" aria-label="新书装帧">${this.kinds(defaultBinding(), '#6b2238')}</div></section>
          <section><div class="line"><span>存储空间</span><span class="quiet" id="st-storage"></span></div><div class="meter"><i id="st-bar"></i></div><div class="line" style="margin-top:6px"><span>备份</span><span style="display:flex"><button type="button" class="ib" id="st-save" aria-label="备份整个书库" title="备份整个书库"${app.metas.length ? '' : ' disabled'}>${ICON.keep}</button><button type="button" class="ib" id="st-back" aria-label="恢复备份" title="恢复备份">${ICON.bring}</button></span></div><p class="quiet" id="st-keep" hidden>请定期备份书库。</p></section>
        </div>
-       <div data-pane="help">${HOW}<section><strong>关于 Folio</strong><p>阅读器原作与代码来源 · proclus381/folio</p><p>场景与赏书交互参考 · Stripe Press 网站，由 Devin Jacoviello、Nick Jones 和团队共同打造。</p><p>本地版 · 非官方 macOS 适配，新增 EPUB、中文界面与场景功能。预置风景图来自 Stripe Press 官网，作品权利归各自权利人。</p></section></div>`,
-    );
+       <div data-pane="help">${HOW}<section><strong>关于 Folio</strong><p>阅读器原作与代码来源 · proclus381/folio</p><p>场景与赏书交互参考 · Stripe Press 网站，由 Devin Jacoviello、Nick Jones 和团队共同打造。</p><p>本地版 · 非官方 macOS 适配，新增 EPUB、中文界面与场景功能。预置风景图来自 Stripe Press 官网，作品权利归各自权利人。</p></section></div>`;
     this.tabs(body, tab);
     this.mountPaperEditor(body.querySelector('#pe-lib'), app.libraryPaper, (st, final) => app.setLibraryPaper(st, { final }));
     const wear = body.querySelector('#st-wear');
@@ -271,6 +294,10 @@ export class PanelUI {
       setDefaultBinding(b.dataset.material);
       choose(bind, 'material', b.dataset.material);
     });
+    if (!prepare) this.updateStorage(body);
+  }
+
+  updateStorage(body) {
     const { storage } = navigator;
     Promise.all([storage && storage.estimate ? storage.estimate() : null, storage && storage.persisted ? storage.persisted() : null])
       .then(([est, kept]) => {

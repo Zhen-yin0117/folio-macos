@@ -122,6 +122,48 @@ export class Reader {
   }
 
 
+  // Only keep one nearby document. Opening transfers its ownership to the reader.
+  dropPreview() {
+    const prev = this.previewDoc;
+    this.previewDoc = null;
+    if (prev) prev.ready.then(doc => doc?.destroy()).catch(() => {});
+  }
+
+  placeholderFor(d, meta) {
+    const aspect = d.Wp / d.Hp;
+    const key = aspect + ':' + meta.pageTone;
+    if (this.fallback?.key !== key) {
+      this.fallback = { key, image: standInPage(aspect, { tone: meta.pageTone }) };
+    }
+    return this.fallback.image;
+  }
+
+  // Lay out the open spread off-screen while resting on the shelf. No page
+  // content or cover textures are retained by this geometry.
+  primeSpread(entry) {
+    if (this.active || !this.model || !entry.d?.leaves) return;
+    const { d, meta } = entry;
+    const start = Math.max(0, clamp(meta.spread || 0, 0, d.leaves) - OPEN.short);
+    const left = d.tp * start / d.leaves;
+    d.dive = diveFor(meta.inner);
+    this.model.use(d);
+    this.model.set(left, d.tp - left, 1);
+    this.primed = { d, dive: d.dive, reach: OpenBook.reach(d) };
+  }
+
+  preview(meta) {
+    if (this.active || !meta.size || meta.size > 32 * 1024 * 1024) return;
+    this.dropPreview();
+    const prev = this.previewDoc = { meta };
+    prev.ready = store.getFile(meta.id).then(async blob => {
+      if (!blob || this.previewDoc !== prev) return null;
+      const doc = await openPdf(await blob.arrayBuffer());
+      const n = Math.max(1, Math.min(doc.numPages, (meta.spread || 0) * 2 + 1));
+      doc.getPage(n).then(p => p.getOperatorList()).catch(() => {});
+      return doc;
+    }).catch(() => null);
+  }
+
   // =============================================================== open / close
   /** `at`: open at this page instead of where you left off (a flag, the contents); your place is kept. */
   async open(entry, { at = null } = {}) {
@@ -163,10 +205,14 @@ export class Reader {
     app.shelf.ensureCover(entry);
     this.prepare();
     const book = this.model;
-    book.use(d, { cover, back, spine, cloth, hurt: entry.model.hurt });
+    const art = { cover, back, spine, cloth, hurt: entry.model.hurt };
+    const reuse = this.primed?.d === d && this.primed.dive === diveFor(this.meta.inner);
+    if (reuse) book.dress(art);
+    else book.use(d, art);
     book.group.position.copy(d.center).multiplyScalar(-1);
     this.root.add(book.group);
-    this.reach = OpenBook.reach(d);
+    this.reach = reuse ? this.primed.reach : OpenBook.reach(d);
+    this.primed = null;
     // lit as it will lie open, a little every frame while it's lifted off the shelf
     this.openness = 1;
     d.dive = diveFor(this.meta.inner);
@@ -184,7 +230,7 @@ export class Reader {
     this.scanSamples = [];
     this.innerSamples = [];
     this.applyPaper();
-    this.placeholder = canvasTexture(standInPage(d.Wp / d.Hp, { tone: this.meta.pageTone }), { aniso: app.maxAniso });
+    this.placeholder = canvasTexture(this.placeholderFor(d, this.meta), { aniso: app.maxAniso });
     this.blankPaper = canvasTexture(standInPage(d.Wp / d.Hp, { lines: false, tone: this.meta.pageTone }), { aniso: 1 });
 
     this.shelfPose(this.poses.out);
@@ -207,12 +253,17 @@ export class Reader {
       this.heavy = true;
       this.prefetchSpread(this.sTarget, 0); // (those there are, already)
     });
-    Promise.all([store.getFile(this.meta.id), known])
-      .then(([blob]) => {
-        if (!blob) throw new Error('找不到这本书的 PDF 文件。');
-        return blob.arrayBuffer();
-      })
-      .then((buf) => openPdf(buf))
+    const ready = this.previewDoc?.meta === this.meta ? this.previewDoc.ready : null;
+    if (ready) this.previewDoc = null;
+    else this.dropPreview();
+    const file = Promise.resolve(ready).then(async doc => {
+      if (doc) return doc;
+      const blob = await store.getFile(entry.meta.id);
+      if (!blob) throw new Error('找不到这本书的 PDF 文件。');
+      return openPdf(await blob.arrayBuffer());
+    });
+    Promise.all([file, known.catch(() => {})])
+      .then(([doc]) => doc)
       .then((doc) => {
         if (!this.active || this.visit !== visit) {
           doc.destroy();

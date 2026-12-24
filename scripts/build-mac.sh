@@ -31,11 +31,18 @@ from pathlib import Path
 p = Path(sys.argv[1])
 (p/'scenes.json').write_text(json.dumps(sorted(x.stem for x in (p/'views').glob('*.jpg'))))
 PYTHON
+if [[ -d "$d/assets/views" ]]; then
+  mkdir -p "$d/assets/previews"
+  for img in "$d"/assets/views/*.jpg; do
+    [[ -f "$img" ]] || continue
+    sips -Z 256 "$img" --out "$d/assets/previews/$(basename "$img")" >/dev/null
+  done
+fi
 cp runtime/LICENSE* "$r/"
 for key in CFBundleName CFBundleDisplayName CFBundleExecutable;do plutil -replace "$key" -string "$name" "$c/Info.plist";done
 plutil -remove ElectronAsarIntegrity "$c/Info.plist"
 plutil -replace CFBundleIdentifier -string "local.reader.$name" "$c/Info.plist"
-plutil -replace CFBundleShortVersionString -string 1.1.0 "$c/Info.plist"
+plutil -replace CFBundleShortVersionString -string 1.1.1 "$c/Info.plist"
 plutil -replace LSApplicationCategoryType -string public.app-category.books "$c/Info.plist"
 mkdir -p folio.iconset
 for n in 16 32 128 256 512;do
