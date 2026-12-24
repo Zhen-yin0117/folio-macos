@@ -713,6 +713,7 @@ export class Reader {
 
   /** A leaf turned by hand: with "books wear as you read them", it is remembered (see App.noteTurn). */
   noteTurn(k) {
+    this.app.views?.rustle();
     if (!this.app.livingWear) return;
     this.app.noteTurn(this.meta, k);
     const leaf = this.leafOf.get(k);

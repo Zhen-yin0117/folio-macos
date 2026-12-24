@@ -1674,3 +1674,23 @@ body[data-mode='reading'] #empty {
 [data-ptype="coated"] .pic{box-shadow:inset -9px 8px 13px #fffa}
 [data-ptype="news"] .pic{filter:contrast(.83)}
 .how span{line-height:1.55}
+
+.landscape {font-size:14px;margin-bottom:16px}
+.landscape .line {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.landscape strong {flex:1}
+.landscape button,.landscape label,.view-float button {cursor:pointer}
+.landscape button,.view-actions label,.view-float button {border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);padding:7px 9px}
+.landscape button:hover,.view-actions label:hover,.view-float button:hover,#view-torch[aria-pressed=true] {background:color-mix(in srgb,currentColor 19%,transparent)}
+#views {position:relative;display:flex;overflow-x:auto;gap:8px;padding:5px;margin:5px -5px;scrollbar-width:thin}
+#views button {flex:none;width:96px;height:64px;padding:34px 0 0;font-size:13px;background-position:center;background-size:cover}
+#views button:not(:first-child){color:white}
+#views button[aria-pressed=true]{outline:2px solid var(--fg);outline-offset:2px}
+#view-haze{flex:1}
+.view-actions,.view-float {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.view-actions{margin-top:8px}
+.view-float {position:fixed;z-index:16;left:50%;transform:translateX(-50%);bottom:12px;background:var(--bg);color:var(--fg);padding:8px 12px;border-radius:20px;box-shadow:0 8px 32px #0003;font-size:14px;white-space:nowrap}
+.view-float span {opacity:.7;padding:0 8px}
+.inspecting #listening {bottom:72px}
+#listening {bottom:14px;left:14px;transform:none}
+#listen {height:36px;width:265px}
+#torch {position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 12vmin,#090b198c 36vmin,#080c18e6 65vmin)}

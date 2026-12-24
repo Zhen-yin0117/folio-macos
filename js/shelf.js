@@ -780,13 +780,13 @@ export class Shelf {
       for (const e of row.entries) {
         const p = e.slot.position;
         if (!e.slot.visible && e !== this.hiddenEntry) continue;
-        const c = Math.cos(e.yaw);
-        const s = Math.sin(e.yaw);
+        const c = Math.cos(e.slot.rotation.y);
+        const s = Math.sin(e.slot.rotation.y);
         const w = (e.d.closedW * S) / 2;
         const t = (e.d.T * S) / 2;
         const b = (e.box ||= { color: new THREE.Color() });
         const h = (e.d.Hc * S) / 2;
-        Object.assign(b, { x: p.x, z: p.z, yaw: e.yaw, w, t, y0: p.y - h, y1: p.y + h, front: p.z + Math.abs(s) * w + Math.abs(c) * t });
+        Object.assign(b, { x: p.x, z: p.z, yaw: e.slot.rotation.y, w, t, y0: p.y - h, y1: p.y + h, front: p.z + Math.abs(s) * w + Math.abs(c) * t });
         b.color.set(e.look.cloth).multiplyScalar(0.85);
         // its corners: (x, z) twice in each vector
         b.c = [p.x - w * c - t * s, p.z + w * s - t * c, p.x + w * c - t * s, p.z - w * s - t * c, p.x + w * c + t * s, p.z - w * s + t * c, p.x - w * c + t * s, p.z + w * s + t * c];
@@ -936,7 +936,13 @@ export class Shelf {
         moving = true;
       }
       e.slot.position.set(px, y, pz);
-      e.slot.rotation.y = e.yaw;
+      e.slot.rotation.set(0, e.yaw, 0);
+      const view = this.app.views;
+      if (current && i === sel && view?.lift && !this.app.reader.isOpen) {
+        e.slot.rotation.set(view.pitch, e.yaw + view.yaw, 0, 'YXZ');
+        e.slot.position.y += .30 * view.lift;
+        e.slot.position.z += 1.5 * view.lift;
+      }
       e.slot.visible = visible && e !== this.hiddenEntry;
     }
     // section labels sit on the plank's edge under their sections

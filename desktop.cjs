@@ -22,6 +22,7 @@ async function start(){
  await win.loadURL(origin+'index.html')
 }
 app.whenReady().then(async()=>{
+ app.setAboutPanelOptions({credits:'Folio 阅读器原作 · proclus381/folio\n场景交互参考 · Stripe Press — Devin Jacoviello、Nick Jones 与团队\n非官方 macOS 本地适配 · EPUB 与简体中文'})
  session.defaultSession.setPermissionRequestHandler((_,p,cb)=>cb(false))
  session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*']},(_,cb)=>cb({cancel:true}))
  protocol.handle('folio',req=>{

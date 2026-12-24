@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Shelf, SHELF_Z } from './shelf.js';
 import { Reader } from './reader.js';
+import { Views } from './views.js';
 import { Lighting } from './lighting.js';
 import { Palette, WALLS } from './palette.js';
 import { Stage } from './stage.js';
@@ -129,6 +130,7 @@ class App {
     this.reader = new Reader(this);
     this.lighting = new Lighting(this);
     this.magnifier = new Loupe();
+    this.views = new Views(this);
     this.shelf.onSelect = (e) => this.onSelect(e);
     this.setTheme(null, true);
     this.ui.setSortLabel(this.arrangeLabel());
@@ -137,6 +139,7 @@ class App {
     this.resize();
     this.bindInput();
     await this.loadLibrary();
+    await this.views.init();
     this.lighting.restore(); // the room light left on last time
     this.ui.syncLight(this.lighting);
     store.persist();
@@ -714,6 +717,8 @@ class App {
   }
 
   onSelect(entry) {
+    if (this.views?.inside) this.views.inspect(false);
+    if (this.views?.auto) this.views.select(this.views.forBook(), false);
     if (this.peek && this.peek.where === 'shelf' && this.peek.entry !== entry) this.clearPeek();
     // its paper's maps, ready by the time it opens: once you've rested on it a moment (not for every book scrolled
     // past, nor at launch)
@@ -745,6 +750,18 @@ class App {
   }
 
   openSelected() {
+    if (this.views?.inside) {
+      const selected = this.currentMeta();
+      this.views.inspect(false);
+      this.views.spin = this.views.tilt = 0;
+      const settle = () => {
+        if (this.views.inside || this.currentMeta() !== selected || this.reader.isOpen) return;
+        if (this.views.lift > .04) requestAnimationFrame(settle);
+        else this.openSelected();
+      };
+      requestAnimationFrame(settle);
+      return;
+    }
     if (this.reader.isOpen || !this.shelf.entries.length) return;
     const e = this.shelf.entries[this.shelf.selected];
     if (!e) return;
@@ -1466,6 +1483,21 @@ class App {
       return;
     }
     const plain = !e.ctrlKey && !e.metaKey;
+    if (plain && !e.altKey && !e.isComposing) {
+      const v = this.views;
+      const actions = {
+        BracketLeft: () => v.step(-1), BracketRight: () => v.step(1),
+        KeyI: () => document.getElementById('lp-dark').click(),
+        KeyF: () => v.torch(),
+        KeyV: () => v.inspect(!v.inside),
+        Escape: v.inside ? () => v.inspect(false) : v.lit ? () => v.torch() : null,
+      };
+      if (actions[e.code] && !(e.code === 'KeyV' && this.reader.isOpen)) {
+        if (!e.repeat) actions[e.code]();
+        e.preventDefault();
+        return;
+      }
+    }
     if (plain && (e.key === 'l' || (e.key === 'c' && this.reader.isOpen))) {
       this.ui.toggleLightPop();
       e.preventDefault();
@@ -1555,6 +1587,7 @@ class App {
     this.clock += dt;
 
     let busy = false;
+    if (this.views.update(dt)) busy = true;
     if (this.shelf.update(dt)) busy = true;
     if (this.reader.update(dt, this.clock)) busy = true;
     if (this.magnifier.enabled && this.magnifier.update(dt)) busy = true;

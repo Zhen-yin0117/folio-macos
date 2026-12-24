@@ -1,8 +1,10 @@
 # Folio · macOS 本地版
 
-**原作者是 [proclus381](https://github.com/proclus381)。** 这个项目基于 [proclus381/folio](https://github.com/proclus381/folio)，可在[原作者的网站](https://proclus381.github.io/folio/)体验网页版。
+**Folio 阅读器原作与代码来源**为 [proclus381/folio](https://github.com/proclus381/folio)（[在线体验](https://proclus381.github.io/folio/)）。原项目及其贡献者实现了 3D 书架、纸张与光影、翻页动画、PDF 阅读和批注等核心功能。
 
-我没有原创开发 Folio。这里的核心代码、视觉设计、3D 书架、纸张与光影、翻页动画、PDF 阅读和批注功能均来自原项目及其贡献者。我的工作是将网页版适配为独立运行的 Mac 应用，并在此基础上加入 EPUB 导入和简体中文界面。这是个人维护的非官方版本。
+**场景与交互参考**来自 [Stripe Press 官网](https://stripe.press/)。[Devin Jacoviello 的发布帖](https://x.com/devinjacoviello/status/2122725822704623925)介绍了他与 Nick Jones（@narrowd）及团队共同打造的网站。本次适配参考了其中的风景切换、立体赏书和手电筒交互。该署名仅指 Stripe Press 网站。
+
+**我做的是非官方 macOS 适配。** 我没有原创开发 Folio。我在原项目基础上加入了离线桌面封装、EPUB 转换、简体中文界面以及下方的场景与伴读功能。这个版本与 Stripe Press 没有官方合作关系。
 
 本仓库保留了原项目截至 [0225c88](https://github.com/proclus381/folio/commit/0225c886afb2362fe3107d01c3c8d606fd5c18b2) 的提交历史。感谢原作者及所有贡献者。
 
@@ -12,6 +14,14 @@
 - 按 ⌘O 导入 PDF 或无 DRM 的 EPUB，按 ⇧⌘O 添加文件夹。也可以直接把书拖到窗口中。
 - EPUB 在本机转换为固定排版的 PDF 书页，沿用原版的翻页、书签、高亮与手写工具。复杂格式可能有差异，阅读时不能动态调整字号。请保留原始 EPUB 文件。
 - 书库、进度和批注保存在本机的 `~/Library/Application Support/Folio Local/`。设置中的问号页提供中文手势和快捷键说明。
+
+## 场景与赏书
+
+- 按 L 打开灯光与场景，选择背景、调节雾感或开启随书换景。按左右方括号切换背景。自选图片会在本机保留最近一张，选纯色可恢复原来的墙面。
+- 在书架按 V，拖动查看封面、书脊和封底。按 F 开关手电筒，按 I 切换深色书页。
+- 可开启翻页声，或选择本地音频伴读。翻页音效取自本项目演示片中用 Sound 生成的纸张音效。应用未接入出版社的试听、购物或支付服务。
+
+本机预置风景图来自 Stripe Press 网站，例如 [Nomad Letters 山谷](https://stripe.press/images/backgrounds/Nomad_1_color.jpg)。这些图的权利归各自权利人，仓库不包含图片，也不会在构建时下载。自行构建时，可将有权使用的 JPG 放入 `assets/views/`，以 `js/views.js` 的场景代号命名（例如 `Nomad_1.jpg`）。构建脚本会生成场景列表。未放入图片时仍可在应用内自选图片。
 
 ## 构建
 
