@@ -17,6 +17,13 @@ async function run(){
   check(a.views.images.length===23,'23 backgrounds');
   await a.views.select('Nomad_2');
   check(a.views.active==='Nomad_2','background switch');
+  a.ui.openSettings();
+  const only=document.querySelector('#st-pencil');
+  check(only?.getAttribute('aria-checked')==='true','Pencil defaults');
+  only.click();
+  check(!window.paper.pencilOnly,'Finger drawing setting');
+  only.click();
+  a.ui.closePanel();
   const {PDFDocument}=await import('./vendor/pdf-lib/pdf-lib.esm.min.js');
   const pdf=await PDFDocument.create();
   for(let i=0;i<12;i++)pdf.addPage([400,600]).drawText('Page '+i);
