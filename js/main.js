@@ -927,6 +927,7 @@ class App {
 
   /** Hand a file over: on a tablet to its share sheet, else as a download. False: it was turned down. */
   async giveFile(file, title, tapped = false) {
+    if (window.paper?.ipad) return window.paper.share(file);
     if (navigator.canShare && this.isTouch && navigator.canShare({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title });

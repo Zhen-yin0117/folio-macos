@@ -91,7 +91,18 @@ export class Gestures {
     if (!this.active) return;
     const ts = e.timeStamp || performance.now();
     // palm rejection: while the Pencil writes (and a moment after), a resting hand is not a gesture
-    const hand = e.pointerType === 'touch' && !!this.tool && this.app.penSeen;
+    const ipad = window.paper?.ipad;
+    const fingerNavigation = ipad ? window.paper.pencilOnly : this.app.penSeen;
+    if (ipad && e.pointerType === 'touch' && (this.drawing?.pen || Math.max(e.width || 0, e.height || 0) > HAND.palm)) return;
+    if (ipad && e.pointerType === 'pen' && this.phase === 'reading') {
+      if (!this.tool && this.hitPage(e.clientX,e.clientY)) this.setTool(this.padLastInk || 'pen');
+      if (this.drawing && !this.drawing.pen) {
+        if (this.drawing.mode === 'follow') this.followEnd(false);
+        else this.ink.cancel();
+        this.drawing = null;
+      }
+    }
+    const hand = e.pointerType === 'touch' && !!this.tool && fingerNavigation;
     const just = hand && ts - this.penUpAt < HAND.just;
     if (hand && ((this.drawing && this.drawing.pen) || (just && !this.zoomed) || Math.max(e.width || 0, e.height || 0) > HAND.palm)) return;
     if (e.pointerType === 'pen' && this.tool && this.phase === 'reading') {
@@ -146,7 +157,7 @@ export class Gestures {
       else this.dropPicked();
     }
 
-    const drawing = this.tool && (e.pointerType !== 'touch' || !this.app.penSeen);
+    const drawing = this.tool && (e.pointerType !== 'touch' || !fingerNavigation);
     if (drawing) {
       const hit = this.hitPage(e.clientX, e.clientY);
       if (hit) {
@@ -168,6 +179,11 @@ export class Gestures {
 
     const { zoomed } = this;
     const far = hand ? (just ? HAND.farther : HAND.far) : e.pointerType === 'mouse' && zoomed ? STILL.mouse : STILL.touch;
+    if (hand && ipad && !zoomed && !just && this.hitEdge(p.x, p.y)) {
+      // Only intentional edge taps turn a page with a Pencil tool active.
+      this.gesture = { mode:'pending', zoomed, hand:false, quiet, far:STILL.touch };
+      return;
+    }
     if (hand) {
       this.gesture = { mode: 'pending', zoomed, hand, quiet, far };
       return;

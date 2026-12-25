@@ -948,6 +948,10 @@ export class Reader {
 
   // =============================================================== tools & bar
   setTool(tool) {
+    if (window.paper?.ipad) {
+      if (this.tool && this.tool !== tool) this.padPrevious = this.tool;
+      if (tool && tool !== 'eraser') this.padLastInk = tool;
+    }
     this.tool = this.tool === tool ? null : tool;
     if (!this.tool) this.app.ui.toggleInkPop(false);
     this.hover.target = 0;

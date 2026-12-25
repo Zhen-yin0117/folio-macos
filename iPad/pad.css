@@ -1,0 +1,28 @@
+@media screen {
+  #pad-print { display:none !important }
+  #stage { touch-action:none; -webkit-touch-callout:none }
+  #tray, #tray-mini, #bar, .view-float { touch-action:manipulation }
+  #tray button, #bar .ib, #panel-close { min-height:44px }
+  #tray button[data-tool] { min-width:40px }
+  #light-pop { max-height:calc(100dvh - var(--t) - var(--b) - 92px); overflow-y:auto }
+  #views { touch-action:pan-x }
+  @media (max-width:670px) {
+    #tray button[data-tool] { min-width:30px }
+    #tray { max-width:calc(100vw - 8px); overflow-x:auto }
+  }
+}
+@media print {
+  html,body { display:block!important; height:auto!important; width:auto!important; overflow:visible!important;
+    position:static!important; background:white!important; margin:0!important; padding:0!important; color:#211e18!important }
+  body > :not(#pad-print) {display:none!important}
+  #pad-print {display:block!important; font:17px/1.78 Georgia,"Songti SC",serif; overflow-wrap:anywhere}
+  #pad-print header {height:655px; display:flex; justify-content:center; align-items:center; flex-direction:column;
+    color:#f4ddac; background:#324940; -webkit-print-color-adjust:exact; text-align:center}
+  #pad-print header b {font-size:30px;max-width:80%;margin-bottom:32px}
+  #pad-print article {break-before:page}
+  #pad-print p {margin:0 0 .42em;text-indent:2em;text-align:justify;orphans:2;widows:2}
+  #pad-print :is(h1,h2,h3,h4,h5,h6){break-after:avoid;line-height:1.42}
+  #pad-print img{max-width:100%;max-height:650px;display:block;margin:auto;object-fit:contain}
+  #pad-print table{width:100%;table-layout:fixed}
+  #pad-print pre{white-space:pre-wrap}
+}

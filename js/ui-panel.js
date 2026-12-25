@@ -266,14 +266,19 @@ export class PanelUI {
     body.innerHTML =
       `<div class="seg" role="tablist"><button type="button" role="tab" data-tab="app" aria-label="设置">${ICON.settings}</button><button type="button" role="tab" data-tab="help" aria-label="手势与快捷键" title="手势与快捷键">${ICON.help}</button></div>
        <div data-pane="app">
+         ${window.paper?.ipad ? `<section><h3>Apple Pencil</h3><div class="line"><span>仅用 Apple Pencil 书写</span><button type="button" class="switch" id="st-pencil" role="switch" aria-checked="${window.paper.pencilOnly}" aria-label="仅用 Apple Pencil 书写"></button></div><p class="quiet">开启时手指可以翻页和缩放。关掉后，选中画笔即可用手指批注。</p></section>` : ''}
          <section><h3>纸张</h3><div id="pe-lib"></div></section>
          <section><div class="line"><span>随阅读逐渐磨损</span><button type="button" class="switch" id="st-wear" role="switch" aria-checked="${app.livingWear}" aria-label="随阅读逐渐磨损"></button></div>
          <div class="line"><span>增强透印效果</span><button type="button" class="switch" id="st-through" role="switch" aria-checked="${app.strongThrough}" aria-label="增强背面文字透印效果"></button></div></section>
          <section><h3>新书装帧</h3><div class="kinds" id="st-bind" role="radiogroup" aria-label="新书装帧">${this.kinds(defaultBinding(), '#6b2238')}</div></section>
          <section><div class="line"><span>存储空间</span><span class="quiet" id="st-storage"></span></div><div class="meter"><i id="st-bar"></i></div><div class="line" style="margin-top:6px"><span>备份</span><span style="display:flex"><button type="button" class="ib" id="st-save" aria-label="备份整个书库" title="备份整个书库"${app.metas.length ? '' : ' disabled'}>${ICON.keep}</button><button type="button" class="ib" id="st-back" aria-label="恢复备份" title="恢复备份">${ICON.bring}</button></span></div><p class="quiet" id="st-keep" hidden>请定期备份书库。</p></section>
        </div>
-       <div data-pane="help">${HOW}<section><strong>关于 Folio</strong><p>阅读器原作与代码来源 · proclus381/folio</p><p>场景与赏书交互参考 · Stripe Press 网站，由 Devin Jacoviello、Nick Jones 和团队共同打造。</p><p>本地版 · 非官方 ${window.paper?.windows ? 'Windows' : 'macOS'} 适配，新增 EPUB、中文界面与场景功能。预置风景图来自 Stripe Press 官网，作品权利归各自权利人。</p></section></div>`;
+       <div data-pane="help">${window.paper?.ipad ? '<section><h3>手指翻页，落笔批注</h3><p>向左或向右滑动，或拖动页角。双指捏合缩放。批注时请先抬笔，稍停再翻页。</p><p>用 Apple Pencil 在正文落笔即可书写。长按工具调整颜色和粗细。支持轻点两下的笔可按系统偏好切换橡皮擦或上一工具。</p></section>' : ''}${HOW}<section><strong>关于 Folio</strong><p>阅读器原作与代码来源 · proclus381/folio</p><p>场景与赏书交互参考 · Stripe Press 网站，由 Devin Jacoviello、Nick Jones 和团队共同打造。</p><p>本地版 · 非官方 ${window.paper?.ipad ? 'iPadOS' : window.paper?.windows ? 'Windows' : 'macOS'} 适配，新增 EPUB、中文界面与场景功能。预置风景图来自 Stripe Press 官网，作品权利归各自权利人。</p></section></div>`;
     this.tabs(body, tab);
+    body.querySelector('#st-pencil')?.addEventListener('click', e => {
+      window.paper.pencilOnly = !window.paper.pencilOnly;
+      e.currentTarget.setAttribute('aria-checked',String(window.paper.pencilOnly));
+    });
     this.mountPaperEditor(body.querySelector('#pe-lib'), app.libraryPaper, (st, final) => app.setLibraryPaper(st, { final }));
     const wear = body.querySelector('#st-wear');
     wear.addEventListener('click', () => {

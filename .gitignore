@@ -12,3 +12,8 @@ node_modules/
 .env*
 /assets/views/
 /assets/previews/
+/iPad/Web/
+/iPad/Assets.xcassets/
+/iPad/build/
+xcuserdata/
+*.xcuserstate

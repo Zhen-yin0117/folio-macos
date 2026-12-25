@@ -1,0 +1,72 @@
+// Bundled only with --test. This simulator fixture never uses a real book.
+const report=result=>window.webkit.messageHandlers.folioPad.postMessage({op:'test',result});
+const check=(ok,msg)=>{ if(!ok)throw Error(msg); };
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(fn,label){
+  for(let n=0;n<250;n++){if(fn())return;await delay(120)}
+  throw Error('Timeout: '+label);
+}
+async function run(){
+  await report('START: webview');
+  await until(()=>window.boot||document.body.innerText.includes('启动失败'),'module loading');
+  await window.boot;
+  const a=window.folio, r=a.reader;
+  check(a.renderer && a.views?.options,'启动 '+document.body.innerText.slice(-240));
+  check(a.renderer.getContext() instanceof WebGL2RenderingContext,'WebGL 2');
+  await report('START: scenes');
+  check(a.views.images.length===23,'23 backgrounds');
+  await a.views.select('Nomad_2');
+  check(a.views.active==='Nomad_2','background switch');
+  const {PDFDocument}=await import('./vendor/pdf-lib/pdf-lib.esm.min.js');
+  const pdf=await PDFDocument.create();
+  for(let i=0;i<12;i++)pdf.addPage([400,600]).drawText('Page '+i);
+  const z=new JSZip();
+  z.file('META-INF/container.xml','<container><rootfile full-path="content.opf"/></container>');
+  z.file('content.opf','<package><title>FolioSample</title><manifest><item id="ch" href="ch.xhtml"/></manifest><spine><itemref idref="ch"/></spine></package>');
+  z.file('ch.xhtml','<html><body><h1>Reading</h1>'+'<p>Spring in the valley.</p>'.repeat(70)+'</body></html>');
+  const epub=new File([await z.generateAsync({type:'blob'})],'样本.epub');
+  await report('START: importing PDF and EPUB');
+  await a.addFiles([epub,epub,new File([await pdf.save()],'测试.pdf')]);
+  const book=a.metas.find(x=>x.title==='FolioSample');
+  check(a.metas.length===2&&book?.pages>=2,'Import '+JSON.stringify(a.metas.map(m=>m.pages))+' '+document.querySelector('#toast').textContent);
+  const st=await import('./js/store.js');
+  const {openPdf}=await import('./js/pdfdoc.js');
+  const doc=await openPdf(await (await st.getFile(book.id)).arrayBuffer());
+  let text='';
+  for(let n=1;n<=doc.numPages;n++)text+=(await (await doc.getPage(n)).getTextContent()).items.map(x=>x.str).join('');
+  await doc.destroy();
+  check(text.includes('valley'),'Missing EPUB text: '+text.slice(0,160));
+  await report('START: reading');
+  a.openSelected();
+  await until(()=>r.phase==='reading'&&r.doc&&r.ink,'opening book');
+  await delay(800);
+  const event=(pointerType,pointerId,x,y,extra={})=>({pointerType,pointerId,clientX:x,clientY:y,timeStamp:performance.now(),pressure:.43,...extra});
+  const page=r.pageHere(), x=a.width*.83, y=a.height*.55;
+  let t=event('touch',1,x,y);
+  r.pointerDown(t);
+  for(let i=1;i<=12;i++)r.pointerMove({...t,clientX:x-a.width*.055*i,timeStamp:t.timeStamp+i*16});
+  r.pointerUp({...t,type:'pointerup',timeStamp:t.timeStamp+210});
+  await until(()=>r.pageHere()!==page&&!r.flights.length,'finger swipe');
+  await delay(800);
+  await report('START: Pencil');
+  const pos=[.45,.55,.65,.35,.75].map(k=>a.width*k).find(x=>r.hitPage(x,y)?.page>0);
+  check(pos,'Page hit');
+  const pen=event('pen',2,pos,y);
+  r.pointerDown(pen);
+  check(r.drawing?.pen,'Pencil did not start');
+  r.pointerDown(event('touch',3,pos,y+80,{width:110}));
+  check(!r.pointers.has(3),'Palm');
+  for(let i=1;i<=14;i++)r.pointerMove({...pen,clientX:pos+2*i,clientY:y+i,pressure:i/16});
+  r.pointerUp({...pen,type:'pointerup'});
+  check(r.ink.marks.size>0,'No stroke');
+  window.folioPadTap(true);check(r.tool==='eraser','Eraser');
+  window.folioPadTap(true);check(r.tool==='pen','Pen');
+  a.saveNow();
+  await until(()=>!r.drawing,'ink end');
+  await delay(550);
+  check((await st.getMarks(r.meta.id)).size>0,'Save ink');
+  const {makeBackup,openBackup}=await import('./js/backup.js');
+  check((await openBackup(await makeBackup(a.metas))).lib.books.length===2,'backup');
+  await report('PASS: WebGL scenes, PDF EPUB text, finger swipe, Pencil events, palm, eraser, ink persistence, backup');
+}
+run().catch(e=>report('FAIL: '+String(e)+' '+(e.stack||'').slice(0,240)));
