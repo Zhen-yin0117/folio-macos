@@ -63,7 +63,12 @@
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         let current = attempts
         let script = """
-        if (!window.boot) throw Error("阅读模块没有载入");
+        // WebKit can finish navigation before the module graph starts app.init().
+        for (let n = 0; n < 240 && !window.boot; ++n) {
+            if (document.body.innerText.includes("启动失败")) break;
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        if (!window.boot) throw Error(document.body.innerText.slice(-180) || "阅读模块没有载入");
         await window.boot;
         if (!window.folio?.views?.options || document.body.innerText.includes("启动失败"))
             throw Error(document.body.innerText.slice(-180) || "请检查设备的 WebGL 支持");
