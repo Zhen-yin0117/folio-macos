@@ -23,6 +23,7 @@ export class UI {
     this.panelBody = $('panel-body');
     this.panelMode = null;
     this.popped = null; // the popover that is open: { id, by }
+    if (window.paper?.windows) document.getElementById('add-btn').dataset.n = '导入 PDF 或 EPUB（Ctrl+O）';
     for (const el of document.querySelectorAll('[data-i]')) setIcon(el, el.dataset.i, el.dataset.n);
     this.bind();
     this.initShelf();

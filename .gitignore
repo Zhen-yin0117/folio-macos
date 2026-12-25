@@ -11,3 +11,4 @@ node_modules/
 *.zip
 .env*
 /assets/views/
+/assets/previews/
