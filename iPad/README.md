@@ -5,8 +5,8 @@
 ## 直接在 iPad 上试用
 
 1. 在 iPad 上安装或更新 Apple 的 Swift Playground（Swift Playgrounds）。
-2. 把 Folio-iPad-Playgrounds.zip 隔空投送到 iPad，存到「文件」App。在「文件」中轻点压缩包解压。
-3. 在 Swift Playground 的「浏览」中打开解压得到的 Folio.swiftpm。首次编译需要一点时间。点顶部的运行按钮，全屏测试。若预览和全屏同时运行，先关掉预览，避免两个实例争用本机端口。
+2. [下载 Folio-iPad-Start.zip](https://raw.githubusercontent.com/Zhen-yin0117/folio-macos/ipad/iPad/Folio-iPad-Start.zip)，保存到「我的 iPad」，在「文件」中轻点压缩包解压。
+3. 用 Swift Playgrounds 打开 `Folio-Start.swiftpm`。点顶部 ▶︎ 运行，全屏显示深绿色启动页后再点「进入书架」。请勿同时在编辑器预览中进入书架。
 4. 预览运行在 Swift Playground 内。需要主屏幕独立图标或长期测试时，建议使用下方 Xcode 工程。两个工程的书库相互独立，迁移前请先备份。
 
 ## 用 Xcode 安装到自己的 iPad
