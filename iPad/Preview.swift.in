@@ -1,0 +1,42 @@
+import SwiftUI
+import UIKit
+import WebKit
+
+@main
+struct FolioPreview: App {
+    var body: some Scene {
+        WindowGroup { StartView().statusBarHidden(true) }
+    }
+}
+
+// Do not start the local origin from both Playgrounds' live preview and Run.
+struct StartView: View {
+    final class Session: ObservableObject { @Published var reading = false }
+    @StateObject private var session = Session()
+    var body: some View {
+        ZStack {
+            Color(red:0.19, green:0.25, blue:0.23).ignoresSafeArea()
+            if session.reading {
+                ReaderView().ignoresSafeArea()
+            } else {
+                VStack(spacing:24) {
+                    Image(systemName:"book.pages").font(.system(size:52,weight:.light))
+                    Text("Folio").font(.system(size:52, weight:.medium, design:.serif))
+                    Button { session.reading = true } label: {
+                        Text("进入书架").font(.headline).padding(.horizontal,32).padding(.vertical,15)
+                            .background(Color(red:0.91, green:0.81, blue:0.62),in:Capsule()).foregroundStyle(.black)
+                    }.buttonStyle(.plain)
+                    Text("请点 ▶︎ 运行，再在全屏中进入书架").font(.footnote).opacity(0.8)
+                }.foregroundStyle(Color(red:0.95, green:0.9, blue:0.78))
+            }
+        }
+    }
+}
+
+struct ReaderView: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Library { Library() }
+    func updateUIViewController(_ controller: Library, context: Context) {}
+    static func dismantleUIViewController(_ controller: Library, coordinator: ()) {
+        controller.shutdown()
+    }
+}

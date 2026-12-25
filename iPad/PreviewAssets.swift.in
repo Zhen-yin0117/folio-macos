@@ -1,0 +1,27 @@
+    // Playgrounds can reorganize folders on import. Keep original relative URLs
+    // inside one data resource, and read each asset only when requested.
+    private var archive = Data()
+    private var entries = [String:[Int]]()
+    private func prepare() throws {
+        if !entries.isEmpty { return }
+        let fm=FileManager.default
+        let bundle=Bundle.main
+        let direct=bundle.url(forResource:"FolioWeb",withExtension:"bin")
+        let files=fm.enumerator(at:bundle.bundleURL,includingPropertiesForKeys:nil)
+        let nested=files?.compactMap { $0 as? URL }.first { $0.lastPathComponent == "FolioWeb.bin" }
+        guard let url=direct ?? nested else { throw NSError(domain:"Folio",code:1,userInfo:[NSLocalizedDescriptionKey:"没有找到 FolioWeb.bin。请重新打开解压后的完整工程。"]) }
+        let data=try Data(contentsOf:url,options:.mappedIfSafe)
+        guard data.count>8,let n=Int(String(decoding:data.prefix(8),as:UTF8.self)),n>0,n<data.count-8 else {throw CocoaError(.fileReadCorruptFile)}
+        let index=try JSONDecoder().decode([String:[Int]].self,from:data[8..<(8+n)])
+        guard index["index.html"] != nil, index["js/main.js"] != nil, index["pad.js"] != nil else {throw CocoaError(.fileReadCorruptFile)}
+        archive=data
+        entries=index.mapValues { pair in pair.map { $0 + 8 + n } }
+    }
+    private func resource(_ name:String) -> Data? {
+        guard let bounds=entries[name],bounds.count==2,bounds[0]>=0,bounds[1]>=bounds[0],bounds[1]<=archive.count else { return nil }
+        return archive.subdata(in:bounds[0]..<bounds[1])
+    }
+    func stop() {
+        listener?.cancel()
+        listener=nil
+    }

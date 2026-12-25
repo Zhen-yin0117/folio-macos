@@ -4,6 +4,7 @@ on:
     branches: [ipad]
     paths-ignore:
       - 'iPad/playground.py'
+      - 'iPad/Preview*.swift.in'
       - 'iPad/test-gestures.mjs'
       - '.github/workflows/ipad-device.yml'
       - '.github/workflows/ipad.yml'

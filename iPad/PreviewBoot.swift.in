@@ -1,0 +1,81 @@
+    private let notice = UIButton(type:.system)
+    private var deadline: DispatchWorkItem?
+    private var attempts = 0
+    private func configureStartup() {
+        browser.translatesAutoresizingMaskIntoConstraints = false
+        browser.isOpaque = false
+        view.backgroundColor = UIColor(red:0.19,green:0.25,blue:0.23,alpha:1)
+        notice.backgroundColor = view.backgroundColor
+        notice.setTitleColor(UIColor(red:0.95,green:0.9,blue:0.78,alpha:1),for:.normal)
+        notice.titleLabel?.numberOfLines = 0
+        notice.titleLabel?.textAlignment = .center
+        notice.titleLabel?.font = .preferredFont(forTextStyle:.headline)
+        notice.titleLabel?.preferredMaxLayoutWidth = 420
+        notice.addTarget(self,action:#selector(restart),for:.touchUpInside)
+        notice.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(notice)
+        for item in [browser!,notice] as [UIView] {
+            NSLayoutConstraint.activate([
+                item.topAnchor.constraint(equalTo:view.topAnchor),item.bottomAnchor.constraint(equalTo:view.bottomAnchor),
+                item.leadingAnchor.constraint(equalTo:view.leadingAnchor),item.trailingAnchor.constraint(equalTo:view.trailingAnchor)])
+        }
+        restart()
+    }
+    func shutdown() {
+        deadline?.cancel()
+        browser.configuration.userContentController.removeScriptMessageHandler(forName:"folioPad",contentWorld:.page)
+        browser.stopLoading()
+        site.stop()
+    }
+    @objc private func restart() {
+        attempts += 1
+        let current = attempts
+        deadline?.cancel()
+        notice.isHidden = false
+        notice.isUserInteractionEnabled = false
+        notice.setTitle("Folio\n\n正在打开本地书架…",for:.normal)
+        let timer = DispatchWorkItem { [weak self] in
+            guard let self, self.attempts == current, !self.notice.isHidden else { return }
+            self.problem(Failure("启动超时。请关闭右侧预览和其他 Folio 窗口。"))
+        }
+        deadline = timer
+        DispatchQueue.main.asyncAfter(deadline:.now()+30,execute:timer)
+        do {
+            site.stop()
+            try? FileManager.default.removeItem(at:scratch)
+            try FileManager.default.createDirectory(at:scratch,withIntermediateDirectories:true)
+            try site.start { [weak self] error in
+                guard let self, current == self.attempts else { return }
+                if let error { self.problem(error);return }
+                self.browser.load(URLRequest(url:self.site.home))
+            }
+        } catch { problem(error) }
+    }
+    private func problem(_ error:Error) {
+        deadline?.cancel()
+        notice.isHidden = false
+        notice.isUserInteractionEnabled = true
+        notice.setTitle("Folio · 书架未能打开\n\n"+error.localizedDescription+"\n\n轻点此处重试",for:.normal)
+    }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error:Error) {
+        if (error as NSError).code != NSURLErrorCancelled { problem(error) }
+    }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        let current = attempts
+        let script = """
+        if (!window.boot) throw Error("阅读模块没有载入");
+        await window.boot;
+        if (!window.folio?.views?.options || document.body.innerText.includes("启动失败"))
+            throw Error(document.body.innerText.slice(-180) || "请检查设备的 WebGL 支持");
+        return true;
+        """
+        webView.callAsyncJavaScript(script,arguments:[:],in:nil,in:.page) { [weak self] result in
+            guard let self, current == self.attempts else { return }
+            switch result {
+            case .success: self.deadline?.cancel(); self.notice.isHidden=true
+            case .failure(let error):
+                let info = (error as NSError).userInfo
+                self.problem(Failure(info["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription))
+            }
+        }
+    }

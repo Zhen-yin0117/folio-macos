@@ -44,9 +44,7 @@ jobs:
             exit 1
           fi
           app="$RUNNER_TEMP/preview/Build/Products/Release-iphoneos/Folio.app"
-          if [[ ! -f "$app/Web/index.html" ]]; then
-            echo "::error::Missing Web. $(find "$RUNNER_TEMP/preview/Build/Products" -name index.html | head -2)"
-            exit 1
-          fi
-          test -s "$app/Web/assets/views/Nomad_1.jpg"
-          test -s "$app/Web/fonts/folio-serif.woff2"
+          pack=$(find "$app" -name FolioWeb.bin -print -quit)
+          test -n "$pack"
+          cmp Resources/FolioWeb.bin "$pack"
+          /usr/libexec/PlistBuddy -c 'Print :NSAppTransportSecurity:NSAllowsLocalNetworking' "$app/Info.plist" | grep -q true
