@@ -42,8 +42,8 @@ cp runtime/LICENSE* "$r/"
 for key in CFBundleName CFBundleDisplayName CFBundleExecutable;do plutil -replace "$key" -string "$name" "$c/Info.plist";done
 plutil -remove ElectronAsarIntegrity "$c/Info.plist"
 plutil -replace CFBundleIdentifier -string "local.reader.$name" "$c/Info.plist"
-plutil -replace CFBundleShortVersionString -string 1.4.1 "$c/Info.plist"
-plutil -replace CFBundleVersion -string 1.4.1 "$c/Info.plist"
+plutil -replace CFBundleShortVersionString -string 1.4.2 "$c/Info.plist"
+plutil -replace CFBundleVersion -string 1.4.2 "$c/Info.plist"
 plutil -replace LSApplicationCategoryType -string public.app-category.books "$c/Info.plist"
 mkdir -p folio.iconset
 for n in 16 32 128 256 512;do

@@ -8,17 +8,40 @@ app.on('web-contents-created',(_,c)=>{
  c.setWindowOpenHandler(()=>({action:'deny'}))
  c.on('will-navigate',e=>e.preventDefault())
 })
-ipcMain.handle('print-book',async(e,html)=>{
- if(e.sender!==win.webContents||e.senderFrame.url!==origin+'index.html')throw Error('Invalid origin')
- const w=new BrowserWindow({show:false,webPreferences:{sandbox:true,backgroundThrottling:false}})
+let printing=false, printed=null
+function checkReader(e){
+ if(!win||win.isDestroyed()||e.sender!==win.webContents||e.senderFrame!==win.webContents.mainFrame||e.senderFrame.url!==origin+'index.html')throw Error('Invalid origin')
+}
+ipcMain.handle('print-book',async(e,url)=>{
+ checkReader(e)
+ if(typeof url!=='string'||!/^blob:folio:\/\/library\/[a-f0-9-]{36}$/.test(url))throw Error('Invalid book URL')
+ if(printing||printed)throw Error('Printer busy')
+ printing=true
+ let w
  try{
- await w.loadURL(origin+'print.html')
- await w.webContents.executeJavaScript('layout('+JSON.stringify(html)+')')
- return await w.webContents.printToPDF({printBackground:true,preferCSSPageSize:true,generateTaggedPDF:true,generateDocumentOutline:true})
- }finally{w.destroy()}
+  w=new BrowserWindow({show:false,webPreferences:{sandbox:true,backgroundThrottling:false}})
+  await w.loadURL(origin+'print.html')
+  const [total,loaded]=await w.webContents.executeJavaScript('layout('+JSON.stringify(url)+')')
+  if(total && !loaded)throw Error('No images loaded')
+  const pdf=await w.webContents.printToPDF({printBackground:true,preferCSSPageSize:true,generateTaggedPDF:true,generateDocumentOutline:true})
+  checkReader(e)
+  printed=pdf
+  return pdf.length
+ }finally{
+  printing=false
+  if(w&&!w.isDestroyed())w.destroy()
+ }
 })
+ipcMain.handle('print-chunk',(e,offset)=>{
+ checkReader(e)
+ if(!printed||!Number.isSafeInteger(offset)||offset<0||offset>=printed.length)throw Error('Invalid PDF offset')
+ return Uint8Array.from(printed.subarray(offset,offset+4*1024*1024))
+})
+ipcMain.handle('print-release',e=>{checkReader(e);printed=null})
 async function start(){
  win=new BrowserWindow({width:1280,height:860,minWidth:680,minHeight:500,backgroundColor:'#e6e3db',title:'Folio',webPreferences:{sandbox:true,preload:path.join(__dirname,'preload.cjs')}})
+ win.webContents.on('did-start-navigation',(_,details)=>{if(details.isMainFrame&&!details.isSameDocument)printed=null})
+ win.webContents.on('destroyed',()=>{printed=null})
  // Refresh the packaged interface on upgrade without touching books or preferences.
  await win.loadURL(origin+'index.html',{extraHeaders:'Cache-Control: no-cache\n'})
 }

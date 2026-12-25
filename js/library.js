@@ -38,9 +38,9 @@ export async function importFiles(files, existing, onProgress, { shelf = null, s
     onProgress && onProgress(i, list.length, file.name);
     let doc = null;
     try {
-      const epub = /\.epub$/i.test(file.name) ? await typeset(file) : null;
+      const epub = /\.epub$/i.test(file.name) ? await typeset(file,known) : null;
       const buf = epub ? epub.buf : await file.arrayBuffer();
-      doc = await openPdf(buf);
+      if (!epub?.duplicate) doc = await openPdf(buf);
       const fp = epub?.fingerprint || `${(doc.fingerprints && doc.fingerprints[0]) || ''}:${file.size}`;
       if (known.has(fp)) {
         skipped.push(file.name);
@@ -92,7 +92,7 @@ export async function importFiles(files, existing, onProgress, { shelf = null, s
       console.error('import failed', file.name, err);
       failed.push(file.name);
     } finally {
-      if (doc) doc.destroy();
+      if (doc) await doc.destroy().catch(console.warn);
     }
   }
   return { added, skipped, failed, known: already };
