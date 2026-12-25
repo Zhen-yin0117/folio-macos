@@ -1,0 +1,45 @@
+name: Folio iPad device
+on:
+  push:
+    branches: [ipad]
+    paths-ignore: ['**/*.md', '.github/workflows/ipad.yml', 'iPad/check.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: folio-ipad-device
+  cancel-in-progress: true
+jobs:
+  device:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node iPad/test-gestures.mjs
+      - name: Prepare device project
+        run: |
+          curl -fsSL --retry 3 https://github.com/Zhen-yin0117/folio-macos/releases/download/v1.4.2/Folio-1.4.2.zip -o previous.zip
+          python3 scripts/release-scenes.py previous.zip
+          python3 iPad/prepare.py
+          python3 iPad/playground.py
+      - name: Build unsigned for physical iPad
+        run: |
+          if ! xcodebuild -project iPad/Folio.xcodeproj -scheme Folio -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/device" CODE_SIGNING_ALLOWED=NO build > device.log 2>&1; then
+            tail -50 device.log
+            grep -i 'error:' device.log | head -8 | while read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
+          test -f "$RUNNER_TEMP/device/Build/Products/Release-iphoneos/Folio.app/Web/index.html"
+      - name: Check Swift Playgrounds project
+        working-directory: iPad/build/Folio.swiftpm
+        run: |
+          if ! xcodebuild -scheme Folio -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/preview" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/preview.log" 2>&1; then
+            tail -50 "$RUNNER_TEMP/preview.log"
+            tail -40 "$RUNNER_TEMP/preview.log" | grep -iE 'error:|manifest|scheme' | head -6 | while read -r line; do echo "::error::${line:0:480}"; done
+            exit 1
+          fi

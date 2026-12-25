@@ -2,12 +2,21 @@ name: Folio iPad
 on:
   push:
     branches: [ipad]
+    paths-ignore:
+      - 'iPad/playground.py'
+      - 'iPad/test-gestures.mjs'
+      - '.github/workflows/ipad-device.yml'
+      - '.github/workflows/ipad.yml'
+      - '**/*.md'
   workflow_dispatch:
+concurrency:
+  group: folio-ipad-sim
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   simulator:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 19
     steps:
       - uses: actions/checkout@v4
