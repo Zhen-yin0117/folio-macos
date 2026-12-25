@@ -43,3 +43,10 @@ jobs:
             tail -40 "$RUNNER_TEMP/preview.log" | grep -iE 'error:|manifest|scheme' | head -6 | while read -r line; do echo "::error::${line:0:480}"; done
             exit 1
           fi
+          app="$RUNNER_TEMP/preview/Build/Products/Release-iphoneos/Folio.app"
+          if [[ ! -f "$app/Web/index.html" ]]; then
+            echo "::error::Missing Web. $(find "$RUNNER_TEMP/preview/Build/Products" -name index.html | head -2)"
+            exit 1
+          fi
+          test -s "$app/Web/assets/views/Nomad_1.jpg"
+          test -s "$app/Web/fonts/folio-serif.woff2"

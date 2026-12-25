@@ -29,7 +29,7 @@ let package = Package(
     targets: [.executableTarget(name:"AppModule", path:".", resources:[.copy("Web")])]
 )
 ''')
-(dest/'LocalSite.swift').write_text((pad/'LocalSite.swift').read_text().replace('Bundle.main.resourceURL!', 'Bundle.module.resourceURL!'))
+shutil.copy2(pad/'LocalSite.swift',dest)
 source=(pad/'Folio.swift').read_text()
 (dest/'Folio.swift').write_text('''import SwiftUI
 import UIKit
