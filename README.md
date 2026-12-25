@@ -1,18 +1,26 @@
-# Folio · Windows 与 macOS 本地版
+# Folio · macOS、Windows 与 iPad
 
 **Folio 阅读器原作与代码来源**为 [proclus381/folio](https://github.com/proclus381/folio)（[在线体验](https://proclus381.github.io/folio/)）。原项目及其贡献者实现了 3D 书架、纸张与光影、翻页动画、PDF 阅读和批注等核心功能。
 
 **场景与交互参考**来自 [Stripe Press 官网](https://stripe.press/)。[Devin Jacoviello 的发布帖](https://x.com/devinjacoviello/status/2122725822704623925)介绍了他与 Nick Jones（@narrowd）及团队共同打造的网站。本次适配参考了其中的风景切换、立体赏书和手电筒交互。该署名仅指 Stripe Press 网站。
 
-**我做的是非官方 Windows 与 macOS 适配。** 我没有原创开发 Folio。我在原项目基础上加入了离线桌面封装、EPUB 转换、简体中文界面以及下方的场景和立体赏书功能。这个版本与 Stripe Press 没有官方合作关系。
+**我做的是非官方 Windows、macOS 和 iPad 适配。** 我没有原创开发 Folio。我在原项目基础上加入了离线桌面封装、EPUB 转换、简体中文界面以及下方的场景和立体赏书功能。这个版本与 Stripe Press 没有官方合作关系。
 
 本仓库保留了原项目截至 [0225c88](https://github.com/proclus381/folio/commit/0225c886afb2362fe3107d01c3c8d606fd5c18b2) 的提交历史。感谢原作者及所有贡献者。
 
-[下载 Windows 或 Mac 版](https://github.com/Zhen-yin0117/folio-macos/releases/latest) · [观看 64 秒演示 · 1080p](demo/Folio-Reading.mp4)
+[下载 Windows 或 Mac 版](https://github.com/Zhen-yin0117/folio-macos/releases/latest) · [下载 iPad 测试包](https://raw.githubusercontent.com/Zhen-yin0117/folio-macos/ipad/iPad/Folio-iPad-Start.zip) · [观看 68 秒演示 · 1080p](demo/Folio-Reading.mp4)
 
 演示片在独立书库中使用宗白华的《美学散步》展示阅读功能，部分书脊与封面为示例。安装包不含演示书籍。
 
-## 安装与迁移
+## iPad 测试版
+
+适用于 iPadOS 18 及以上，支持触控翻页和 Apple Pencil 批注。此版本通过 Swift Playgrounds 运行。
+
+下载上方测试包，存到「我的 iPad」，在「文件」中轻点 ZIP 解压。用 Swift Playgrounds 打开 `Folio-Start.swiftpm`，点顶部 ▶︎ 运行。看到全屏深绿色启动页后，点「进入书架」。请保留原书并定期导出备份。
+
+[查看 iPad 源码、手势说明与 Xcode 安装方法](https://github.com/Zhen-yin0117/folio-macos/tree/ipad/iPad)
+
+## 桌面版安装与迁移
 
 在上方发布页选择与你的电脑匹配的文件。Windows 安装向导为英文，应用内为简体中文。
 
